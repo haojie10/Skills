@@ -2,16 +2,21 @@
 """
 Market Graphic / Category Insight Report Publisher
 自动将 Base64 嵌入完成的自包含 HTML 洞察报告上传并发布至 GlobalTradeBuddy 平台。
-内置前置体积防护与图片语法自愈校验。
+内置：
+1. 前置体积防护与图片语法自愈校验。
+2. 官方完整高清 Market Graphic Logo 自动检测与自愈补全。
+3. 渠道与竞品实体超链接自动注入（双向知识图谱互联）。
 """
 
 import os
 import re
 import sys
+import ssl
 import json
 import argparse
 import urllib.request
 import urllib.error
+from html import escape as _html_escape
 
 # 尝试导入 embed_images 模块以提供自愈与压缩能力
 try:
@@ -61,7 +66,221 @@ def extract_meta(html, name):
         return match_rev[1].strip()
     return ''
 
-def publish_report_file(html_path, target_url=None, api_key=None):
+# ===========================================================================
+# 渠道与竞品实体清洗 + 知识图谱超链接自动注入
+# ===========================================================================
+def _auto_link_enabled(cli_flag=None):
+    if cli_flag is False:
+        return False
+    val = (os.environ.get('GTB_AUTO_LINK') or '').strip().lower()
+    if val in ('0', 'false', 'no', 'off'):
+        return False
+    return True
+
+def clean_entity_names(field_value):
+    names = []
+    for item in (field_value or '').split(','):
+        e_clean = item.split('|')[0].strip()
+        if e_clean and e_clean not in names:
+            names.append(e_clean)
+    return names
+
+def collect_entities(channels='', competitors='', suppliers='', sister_parents='', company_name=''):
+    entities = []
+    for field in [channels, competitors, suppliers, sister_parents, company_name]:
+        if field:
+            for item in field.split(','):
+                e_clean = item.split('|')[0].strip()
+                if e_clean and e_clean not in entities:
+                    entities.append(e_clean)
+    return entities
+
+def fetch_report_library(api_url, api_key, timeout=8):
+    """拉取平台全网报告库，构建 {主体名/渠道名: 报告URL} 映射表"""
+    mapping = {}
+    try:
+        url = f"{api_url.rstrip('/')}/api/agent/reports?all=true"
+        req = urllib.request.Request(url, headers={
+            'Authorization': f'Bearer {api_key}',
+            'x-agent-api-key': api_key,
+            'User-Agent': 'GTB-Agent-EntityLinker/1.0',
+        })
+        ctx = ssl._create_unverified_context()
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+        for rep in (data.get('reports') or []):
+            rid = (rep.get('id') or '').strip()
+            href = (rep.get('url') or (f"{api_url.rstrip('/')}/reports/{rid}" if rid else '')).strip()
+            if not href:
+                continue
+            cands = []
+            if rep.get('primary_company'):
+                cands.append(str(rep['primary_company']).strip())
+            title = str(rep.get('title') or '').strip()
+            if title:
+                cands.append(title)
+                for sep in (' - ', ' – ', ' — ', '-', '—'):
+                    if sep in title:
+                        cands.append(title.split(sep)[0].strip())
+                        break
+            for c in cands:
+                if c and c not in mapping:
+                    mapping[c] = href
+    except Exception as e:
+        print(f"[WARN] 知识图谱报告库拉取超时或异常，静默降级跳过超链接注入: {e}")
+        return {}
+    return mapping
+
+_FUZZY_MIN_KEY_LEN = 4
+
+def _lookup_report(entity, entity_map):
+    """在报告库映射中查找对应报告 URL（精确 -> 忽略大小写 -> 前缀/子串包含）"""
+    if entity in entity_map:
+        return entity_map[entity]
+    low = entity.lower()
+    for k, v in entity_map.items():
+        if k.lower() == low:
+            return v
+    if len(low) < 4:
+        return None
+    for k, v in entity_map.items():
+        kl = k.lower()
+        if len(kl) < _FUZZY_MIN_KEY_LEN:
+            continue
+        if '<' in k or '>' in k:
+            continue
+        if low in kl or kl.startswith(low) or low.startswith(kl):
+            return v
+    return None
+
+def _mask_raw_blocks(html_content):
+    store = {}
+    def _sub(m):
+        key = f"@@RAWBLOCK{len(store)}@@"
+        store[key] = m.group(0)
+        return key
+    masked = re.sub(r'<(script|style|head|title)\b[^>]*>.*?</\1>', _sub, html_content,
+                    flags=re.DOTALL | re.IGNORECASE)
+    return masked, store
+
+def _unmask_raw_blocks(masked, store):
+    out = masked
+    for k, v in store.items():
+        out = out.replace(k, v)
+    return out
+
+def ensure_entity_link_css(html_content):
+    """确保 HTML 中包含 .entity-link 专用高亮样式"""
+    if '.entity-link' in html_content:
+        return html_content
+    css_rule = """
+        /* 知识图谱互联超链接：由 publish_report.py 自动注入 */
+        .entity-link {
+            color: var(--primary, #ff641e);
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(255, 100, 30, 0.45);
+            font-weight: 500;
+            transition: var(--transition, all 0.2s ease);
+        }
+        .entity-link::after {
+            content: " ↗";
+            font-size: 0.78em;
+            margin-left: 1px;
+            opacity: 0.75;
+        }
+        .entity-link:hover {
+            opacity: 0.85;
+            border-bottom: 1px solid var(--primary, #ff641e);
+        }
+    """
+    if '</style>' in html_content:
+        return html_content.replace('</style>', f"{css_rule}\n    </style>", 1)
+    elif '</head>' in html_content:
+        return html_content.replace('</head>', f"<style>{css_rule}</style>\n</head>", 1)
+    return html_content
+
+def auto_link_entities(html_content, channels='', competitors='', suppliers='', sister_parents='',
+                       company_name='', entity_map=None, max_links_per_entity=2,
+                       link_class='entity-link', verbose=True):
+    """把正文纯文本节点中的渠道与竞品名，替换为指向全网报告库对应研报的 <a> 超链接"""
+    stats = {'entities': [], 'linked': [], 'no_report': [], 'excluded': []}
+    if not entity_map:
+        return html_content, stats
+
+    entities = collect_entities(channels, competitors, suppliers, sister_parents, company_name)
+    stats['entities'] = list(entities)
+    if not entities:
+        return html_content, stats
+
+    candidates = []
+    for e in entities:
+        if len(e) < 2:
+            stats['excluded'].append(e)
+            continue
+        href = _lookup_report(e, entity_map)
+        if not href:
+            stats['no_report'].append(e)
+            continue
+        esc_href = _html_escape(href, quote=True)
+        # 幂等保护：若已存在指向同一报告的同名链接则跳过
+        if re.search(r'<a[^>]+href="' + re.escape(esc_href) + r'"[^>]*>\s*' + re.escape(e) + r'\s*</a>', html_content):
+            stats['linked'].append((e, href, 0))
+            continue
+        candidates.append((e, href))
+
+    if not candidates:
+        if verbose:
+            print(f"[LINK] 渠道与竞品实体清洗后共 {len(entities)} 个，报告库命中 0 个。")
+        return html_content, stats
+
+    # 优先匹配较长的名称，防止短名抢先失配
+    candidates.sort(key=lambda x: len(x[0]), reverse=True)
+    counter = {name: 0 for name, _ in candidates}
+
+    masked, raw_store = _mask_raw_blocks(html_content)
+    tokens = re.split(r'(<[^>]+>)', masked)
+    a_depth = 0
+    for i, tok in enumerate(tokens):
+        if tok.startswith('<'):
+            low = tok.lower()
+            if re.match(r'<\s*a\b', low) and not low.startswith('</'):
+                a_depth += 1
+            elif low.startswith('</a'):
+                a_depth = max(0, a_depth - 1)
+            continue
+        if not tok or a_depth > 0:
+            continue
+        text = tok
+        for name, href in candidates:
+            if counter[name] >= max_links_per_entity:
+                continue
+            if name not in text:
+                continue
+            anchor = (f'<a class="{link_class}" href="{_html_escape(href, quote=True)}" '
+                      f'target="_blank" rel="noopener">{name}</a>')
+            text = text.replace(name, anchor, 1)
+            counter[name] += 1
+        tokens[i] = text
+
+    new_html = _unmask_raw_blocks(''.join(tokens), raw_store)
+    for name, href in candidates:
+        stats['linked'].append((name, href, counter[name]))
+
+    if verbose:
+        hit = len([1 for _, _, c in stats['linked'] if c > 0])
+        total_links = sum(c for _, _, c in stats['linked'])
+        print(f"[LINK] 渠道与实体清洗后共 {len(entities)} 个；"
+              f"报告库命中 {len(stats['linked'])} 个，实际注入知识图谱超链接 {total_links} 处（{hit} 个主体）。")
+        for name, href, c in stats['linked']:
+            if c > 0:
+                print(f"       ✓ {name} ({c} 处) -> {href}")
+
+    return new_html, stats
+
+# ===========================================================================
+# 报告发布核心流程
+# ===========================================================================
+def publish_report_file(html_path, target_url=None, api_key=None, enable_link=True):
     if not os.path.exists(html_path):
         print(f"[ERR] File not found: {html_path}")
         return False
@@ -116,6 +335,34 @@ def publish_report_file(html_path, target_url=None, api_key=None):
     regions = extract_meta(html_content, 'regions')
     products = extract_meta(html_content, 'products')
     channels = extract_meta(html_content, 'channels')
+    competitors = extract_meta(html_content, 'competitors')
+    suppliers = extract_meta(html_content, 'suppliers')
+    sister_parents = extract_meta(html_content, 'sister_parents')
+    company_name = extract_meta(html_content, 'company_name')
+
+    # 2. 知识图谱超链接自动注入（如果平台上有对应渠道/竞品报告，自动生成超链接）
+    if _auto_link_enabled(enable_link):
+        entity_map = fetch_report_library(gtb_api_url, agent_api_key)
+        if entity_map:
+            new_html, link_stats = auto_link_entities(
+                html_content,
+                channels=channels,
+                competitors=competitors,
+                suppliers=suppliers,
+                sister_parents=sister_parents,
+                company_name=company_name,
+                entity_map=entity_map,
+                verbose=True
+            )
+            new_html = ensure_entity_link_css(new_html)
+            if new_html != html_content:
+                html_content = new_html
+                try:
+                    with open(html_path, 'w', encoding='utf-8') as f:
+                        f.write(html_content)
+                    print(f"[OK] Successfully injected entity links and synced back to: {os.path.basename(html_path)}")
+                except Exception as e:
+                    print(f"[WARN] Failed to write back linked HTML to local file: {e}")
 
     # 尝试进行 GTB 标准行业品类自动校验与校正
     try:
@@ -125,6 +372,7 @@ def publish_report_file(html_path, target_url=None, api_key=None):
             import openpyxl
             wb = openpyxl.load_workbook(ref_xlsx, data_only=True)
             ws = wb.active
+            std_categories = set()
             for row in ws.iter_rows(min_row=2, values_only=True):
                 if row:
                     if len(row) > 1 and row[1]:
@@ -138,7 +386,7 @@ def publish_report_file(html_path, target_url=None, api_key=None):
                 if invalid_prods:
                     print(f"[WARN] 检测到以下品类不符合 GTB 54个标准行业名称: {invalid_prods}")
                     print(f"       请确保使用 references/GTB产品结构.xlsx 中的标准行业名称！")
-    except Exception as e:
+    except Exception:
         pass
 
     region_val = regions.split(',')[0].strip() if regions else "北美"
@@ -226,9 +474,10 @@ def main():
     parser.add_argument("html_path", help="Path to the generated HTML report file.")
     parser.add_argument("--url", help="Target API URL (optional)")
     parser.add_argument("--key", help="Agent API Key (optional)")
+    parser.add_argument("--no-link", action="store_true", help="Disable automatic entity hyperlinking")
 
     args = parser.parse_args()
-    success = publish_report_file(args.html_path, target_url=args.url, api_key=args.key)
+    success = publish_report_file(args.html_path, target_url=args.url, api_key=args.key, enable_link=not args.no_link)
     if not success:
         sys.exit(1)
 

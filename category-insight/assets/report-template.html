@@ -571,6 +571,25 @@
             color: var(--text-muted);
             padding: 2rem 0 1rem;
         }
+
+        /* 知识图谱互联超链接：由 publish_report.py 的 auto_link_entities() 自动注入 */
+        .entity-link {
+            color: var(--primary, #ff641e);
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(255, 100, 30, 0.45);
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .entity-link::after {
+            content: " ↗";
+            font-size: 0.78em;
+            margin-left: 1px;
+            opacity: 0.75;
+        }
+        .entity-link:hover {
+            opacity: 0.85;
+            border-bottom: 1px solid var(--primary, #ff641e);
+        }
     </style>
 </head>
 <body>
