@@ -258,8 +258,12 @@ def validate_html(html_path):
         else:
             print(f"  [OK] 图表 id=\"{chart_id}\" 成功在 JS 中被独立获取并绑定。")
             
-    # 7. 审计占位符未替换残留
-    print("[*] 正在审计模板占位符残留...")
+    # 7. 审计占位符未替换残留与虚假捏造数据 (Truth-First Audit)
+    print("[*] 正在审计模板占位符与虚假数据占位符...")
+    content_no_b64 = re.sub(r'data:image/[^;]+;base64,[a-zA-Z0-9+/=]+', '', content)
+    if "XXXX" in content_no_b64 or "xxxx" in content_no_b64:
+        print("  [ERROR] 🚨 检测到未脱敏或虚构捏造的数据占位符 (如包含 'XXXX')！严禁捏造虚假电话或非真实代表处！")
+        success = False
     placeholders = re.findall(r'\{\{[A-Z0-9_]+\}\}', content)
     if placeholders:
         print(f"  [ERROR] 检测到未替换的模板占位符: {set(placeholders)}")

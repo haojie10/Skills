@@ -82,6 +82,8 @@ def get_core_tokens(name):
         'grosshandel', 'großhandel', 'handel', 'handelsgesellschaft',
         'bargain', 'outlet', 'outlets', 'store', 'stores', 'shop', 'shops', 'market', 'supermarket',
         'poland', 'polska', 'germany', 'deutschland', 'france', 'spain', 'espana', 'italy', 'italia',
+        'sweden', 'sverige', 'norway', 'norge', 'denmark', 'danmark', 'finland', 'suomi',
+        'austria', 'osterreich', 'österreich', 'switzerland', 'schweiz',
         'china', 'usa', 'uk', 'netherlands', 'belgium', 'europe',
         '360°', '企业战略情报报告', '战略情报报告', '客户洞察', '深度研报'
     }

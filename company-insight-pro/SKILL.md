@@ -37,35 +37,48 @@ description: 360度企业战略情报洞察工具。用于为特定企业生成�
      * 平台报告分为两大独立资产体系：**品类出海洞察报告（`category='product'`）** 与 **客户战略情报报告（`category='customer'`）**。
      * 渠道商/零售商往往既有针对其具体销售品类的专项洞察报告（如《英国 Argos 脱毛器品类研报》），也有全方位战略调研报告（《Argos 360° 企业战略情报报告》），二者属于并行互补资产，互不冲突！
      * **绝对严禁使用 `--target-id` 覆盖品类报告**！`--target-id` 仅且必须用于**同一家企业旧版 customer 报告的版本迭代升级**。平台后端已部署安全防御锁，任何试图跨类型篡改覆盖的行为都将被强制拦截。
-   * **若退出码为 10（已存在）**：
+   * **若退出码非 0（已存在，如退出码 1 或 10）**：
      * **强制前置门禁**：**绝对禁止直接盲从跳过或覆盖**！必须严格按下方 **【1.1 跨国实体消歧与批判性查重铁律】** 对待调研企业与已有报告的官网域名、国别和品类进行三要素二次核查。
-     * **确认同集团分支**：若核查确实同源，可停止调研，输出查重卡片询问用户是“跳过任务”还是“覆盖更新（`--target-id [已有客户报告ID]`）”，或调用 `/api/agent/tasks/complete` 关联完成。
-     * **确认独立同名企业**：若域名、品类不同（巧合撞名），**一票否决重复判定**，直接忽略查重结果，按新建研报流程继续调研并独立发布！
+     * **确认同源同一企业**：**严禁擅自使用 `--target-id` 覆盖已有报告**！在批量/自动化认领模式下，必须且只能停止调研并调用 `/api/agent/tasks/complete` 关联已有报告 ID 标记完成（跳过）；仅当用户明确指示需要覆盖升级某份特定旧报告时，方可使用 `--target-id`。
+     * **确认独立同名企业或不同国家独立子公司**：若根域名、国别不同（巧合撞名，或同集团在不同国家独立运营的实体如 `Mercadona (Spain)` vs `Mercadona Portugal`），**一票否决重复判定**，必须在 `COMPANY_NAME` 和标题中显式加注国别区分，不带 `--target-id` 独立新建发布！
    * **若退出码为 0（无重复）**：立即进入下一步调研。
 
 ---
 
 ### 1.1 跨国实体消歧与批判性查重铁律 (Entity Disambiguation Rules)
 
-🚨 **【严禁盲从查重工具的单一名称命中】**
-商业世界中存在大量跨大洲、跨行业但英文名称/缩写巧合重合的完全独立企业。
-当执行查重脚本 `check_report.py` 返回“发现重复（退出码 10）”时，Agent **绝对禁止直接跳过或关联覆盖**，必须提取待调研任务的 **【官网域名、所属国家、主营品类】** 与已有报告进行「三要素批判性二次核查」：
+🚨 **【严禁盲从查重工具的单一名称命中，严禁擅自覆盖已有报告】**
+商业世界中存在大量跨大洲、跨行业但英文名称/缩写巧合重合的独立企业（如新西兰 `Mitre 10` 与印尼 `Mitra10`），也存在跨国集团在不同国家独立运营的子公司（如西班牙 `Mercadona` 与葡萄牙 `Mercadona Portugal`）。
+当执行查重脚本 `check_report.py` 返回“发现重复”时，Agent **绝对禁止直接跳过或擅自覆盖**，必须提取待调研任务的 **【官网域名、所属国家、主营品类】** 与已有报告进行「三要素批判性二次核查」：
 
-#### A. 判定为「同一跨国集团分支」（执行关联跳过或覆盖）：
-仅当满足以下任一条件时，方可认定为同一企业：
-1. **域名同源**：待调研任务的官网与已有报告官网属于同一根域名或二级子域名（例如：`fencing.bekaert.com` 与 `bekaert.com`）。
-2. **股权与母公司一致**：经核实两者属于同一跨国集团（如挪威子公司与瑞典母公司），且主营品类高度兼容。
-* **执行动作**：调用 `/api/agent/tasks/complete` 关联已有报告 ID 并标记完成。
+#### A. 判定为「同一企业 / 同国同源分支」（强制关联跳过，严禁覆盖）：
+仅当同时满足**域名同源**且**属于同一国家/同一主营市场**时，认定为已有重复报告：
+1. **域名同源**：待调研任务的官网与已有报告官网属于同一根域名或二级子域名（例如：`fencing.bekaert.com` 与 `bekaert.com`），且不涉及跨国独立子公司分报告。
+* **执行动作**：**严禁擅自使用 `--target-id` 覆盖原报告**！直接停止调研，调用 `/api/agent/tasks/complete` 关联已有报告 ID 并标记完成（跳过）。
 
-#### B. 判定为「独立同名企业（巧合撞名）」（坚决新建独立研报）：
-只要触发以下任一红线，**必须判定为完全独立的巧合同名企业，一票否决重复判定**：
-1. ❌ **根域名完全独立**（例如：法国厨具 `beka-cookware.com` vs 智利建材 `beka.cl`）。
+#### B. 判定为「独立同名企业 / 不同国家独立实体」（加注国别，坚决新建）：
+只要触发以下任一红线，**必须一票否决重复判定，坚决保留已有报告、独立新建本次报告**：
+1. ❌ **根域名完全独立**（例如：新西兰 `mitre10.co.nz` vs 印尼 `mitra10.com`；法国 `beka-cookware.com` vs 智利 `beka.cl`）。
 2. ❌ **所属 GTB 54 标准大类毫无交集**（例如：「餐厨器皿」 vs 「建筑及装饰材料」）。
-3. ❌ **国别不同且无跨国控股历史**。
-* **执行动作**：
-  * **坚决新建**：无视查重误报，继续执行该客户的 360° 深度调研。
-  * **标题区分**：报告主名或标题中显式加上国别或全称（如《Beka International (法国) - 360° 企业战略情报报告》），避免未来索引再次混淆。
+3. ❌ **属于不同国家市场**（例如：即使同一跨国集团，西班牙总部 `Mercadona (Spain)` 与葡萄牙子公司 `Mercadona Portugal` 亦属不同国家独立市场）。
+* **执行动作（防后端误覆盖必做）**：
+  * **强制在 `COMPANY_NAME` 与标题中加注国别**：由于平台 `/api/agent/publish` 后端在不带 `--target-id` 时仍会按 `company_name` 相似名称自动匹配覆盖，**必须在 `report_data.json` 的 `COMPANY_NAME` 和报告标题中显式加上国别后缀**（如 `Mitra10 (Indonesia)`、`Mercadona (Spain)`、`Beka (Chile)`），确保不与已有报告名称重合！
   * **独立发布**：运行流水线时不带 `--target-id`，发布生成全新 Report ID 并回写任务中心。
+
+---
+
+### 1.2 破产/注销企业快速阻塞门禁 (Dead-Entity Fast-Fail)
+
+在调研初期核查目标国官方商业登记系统（如德国 Handelsregister / North Data、英国 Companies House、法国 Pappers / Infogreffe、瑞典 Bolagsverket、比利时 KBO / BCE、澳大利亚 ASIC 等）时，若确认目标企业**已破产清算（Insolvency / Bankruptcy / Liquidation）或已正式注销停业（Dissolved / Löschung / Struck Off）**，且无任何接盘运营的活跃新主体：
+
+* **立即熔断停止**：**直接停止深度调研，严禁生成并发布空壳报告**（避免污染平台报告库资产与浪费生图配额）。
+* **一键标注阻塞**：直接调用流水线阻塞回写参数（或调用 `POST https://marketgraphic.cn/api/agent/tasks/fail`），将该任务标注为阻塞状态并记录明确核验原因：
+  ```bash
+  python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_report.py \
+    --block-task "<task_id>" \
+    --reason "经商业登记核验，目标企业已破产或正式注销（Dissolved/Löschung），无活跃运营主体"
+  ```
+* **例外情况**：若原主体虽更名、被并购或由集团新实体承接运营（如 `Gematronik` 并入 `LEONARDO Germany GmbH`、`Gelia` 作为 `Ahlsell` 事业部运营），则属于**正常活跃承接实体**，不得标注阻塞，应按承接实体完成深度调研。
 
 ---
 
@@ -77,9 +90,33 @@ description: 360度企业战略情报洞察工具。用于为特定企业生成�
    * **硬核财报优先原则**：目标国官方商业登记与审计系统（如英国 Companies House, 俄罗斯 Spark/Checko/Audit-it, 拉脱维亚 Lursoft/Firmas, 西班牙 BORME/Einforma, 德国 Bundesanzeiger, 美国 SEC 等）披露的历史净营业额（Turnover / Revenue）与净利润，**必须逐年精准采用真实披露数据**，严禁人为平滑曲线或捏造历史趋势！
    * **实数与估算严格隔离**：仅在官方未公开具体年份数据时允许合理插值，且**未披露年份必须显式标注「(E)」或「(Est.)」**，严禁将估算包装为审计实数。
 3. **渠道与竞品**：门店网络区域分布、核心竞品（至少 3-5 家头部竞品）优劣势对比、消费人群画像。
+   * 📊 **【图表 2 可视化形态规范（环形图优先原则）】**：
+     * **默认首选：高保真环形饼图（Donut Pie Chart）**：
+       * 适用场景：各销售渠道占比（如自营门市、工程直供、电商大盘）、各业务板块营收比重。
+       * 美学要求：空心环形（`radius: ["40%", "70%"]`）、圆角平滑（`borderRadius: 8`）、带白色间隙描边。
+       * 悬停标识：必须支持**美元金额与百分比双显**，格式如：`{b}: ${c}M ({d}%)`。
+     * **灵活拓展：条形图/柱状图（Bar / Horizontal Bar）**：
+       * 仅当信息维度更丰富时使用：例如涉及**「多国/多跨国大区销售对比（超过 5 个区域）」**、或包含**「多渠道与多年份复合增长」**时，允许自适应采用条形图或水平柱状图，确保标签清晰不挤压。
 4. **自有品牌与贴牌**：私有品牌矩阵、覆盖品类、中国制造 OEM/ODM 合作契机。
-5. **决策链与机构**：采购组织架构、决策流程、亚洲采购办/对华采购通道。
-6. **供应链与合规（【对华采购总盘硬约束与双轨比率模型】）**：核心供应商名单、物流港口与分销中心（DC）、强制性准入认证（如 BSCI/SMETA、SABS、FDA、EAC、EPR）；**必须构建「对华大宗商品采购估值趋势图（ECharts 柱状/折线图）」**：
+5. **决策链与机构（【组织架构与亚洲办事处“真伪核验与静默门禁”】）**：
+   * 采购组织架构与决策流程（C级高管、商业采购部、技术标准委员会等）。
+   * 🚨 **【亚洲采购办 / 驻华办事处与专属贸易代理机构核验规范（Truth-First）】**：
+     * **有效在华采购机构范畴（采信标准）**：
+       * ✅ **外商直属法人 / 常驻代表处**：集团官网明确列出、企查查/天眼查/香港公司注册处登记的真实在华全资子公司、分公司或常驻代表处（Representative Office）。
+       * ✅ **专属采购与出口贸易代理商（Buying Office / Trading Agent）**：经公开贸易提单、官方认证或行业常设渠道核实，长期专职代表该海外企业在华执行供应商开发、验厂、跟单与出口交割的**专属贸易代理商或在华采购中枢**（如 Dajar 之于 宁波嘉亮国际贸易、ALDI 之于 专属供应链服务商等），允许作为在华采购代表机构采信录入。
+     * **红线警惕（严禁把代工厂或普通货代当成采购办）**：
+       * ❌ 严禁把海外企业在中国的**代工生产供应商/外协工厂（OEM/ODM Factories）**当成它的代表处！
+       * ❌ 严禁把普通国际货代、海运订舱代理或港口报关行（如仅负责订舱报关的物流公司）当成它的代表处！
+       * ❌ 严禁从不可信的垃圾网页中拼接虚拟地址、私人电话或捏造假实体！
+       * ❌ 严禁生成任何带有“无常设实体 • 总部协同/代理直采”等字样的占位卡片！
+     * **静默隐藏铁律（若无真实实体，彻底不展示该模块）**：
+       * 若经多方检索核实，该企业**未在亚洲设立真实常设采购实体或专属贸易代理商**，或者无法查实真实地址与全称，**`ASIA_OFFICE_DATA` 必须坚决设为 `null`**！
+       * 此时底层流水线将**自动彻底隐藏该板块，不留任何痕迹（返回空字符串 `""`）**，在页面中完全不出现这个模块，坚决杜绝捏造数据！
+6. **供应链与合规（【对华采购总盘硬约束与双轨比率模型 • 全球统一度量衡】）**：核心供应商名单、物流港口与分销中心（DC）、强制性准入认证（如 BSCI/SMETA、SABS、FDA、EAC、EPR）；**必须构建「对华大宗商品采购估值趋势图（ECharts 柱状/折线图）」**：
+   * 🚨 **【全球统一度量衡原则（美金 USD 统一展示）】**：
+     * **图表 2（渠道与网络分布 `CHART2_OPTION`）** 与 **图表 3（供应链与对华采购估值 `CHART3_OPTION`）** 中的所有**互动提示（Tooltip）、坐标轴标签、图例及数值标签，必须统一换算为美元（USD / $）呈现**！
+     * 允许括号补充百分比，例如：`$14.5M (35.2%)` 或 `门店零售: $128.5M (68.0%)`。
+     * 若企业财报原币种为欧元（EUR）、英镑（GBP）、卢布（RUB）、波兰兹罗提（PLN）等，必须按对应历史/当前平均汇率**折算为美金（$ / USD 百万）**，严禁卢布、兹罗提或欧元直接与美元混淆，确保国际买家与出海工厂跨国对比的一致性！
    * **① 采购成本总盘硬约束（Total Sourcing Cap Constraint）**：
      $$\text{采购总盘 (COGS)} = \text{企业总营收} \times \text{业态采购成本系数（实体零售 40%-50%, 专业批发 65%-75%, 工控B2B 70%-80%）}$$
      任何年份的对华直采金额，在物理上绝不可超过总采购预算！
@@ -100,6 +137,9 @@ description: 360度企业战略情报洞察工具。用于为特定企业生成�
 ---
 
 ### 2.5 实体门店判定与 Banner 提示词规范（彻底排除展厅）
+
+> 🚨 **【Google Flow 生图提示词纯英文铁律】**：
+> 无论是显式传入 `BANNER_PROMPT`，还是由流水线自动组装默认门店生图提示词，**提示词必须 100% 为纯英文，严禁包含任何中文国家名称或中文字符**（例如必须写 `in Germany` / `in Italy` / `in Poland`，严禁出现 `in 德国`）。Flow 模型对混杂中文国家名的 Prompt 极易触发渲染异常或生图失败。
 
 在调研中，必须精准识别企业的**商业业态与真实经营场所**，非黑即白地设置 `HAS_PHYSICAL_STORE: true | false`：
 
@@ -184,7 +224,7 @@ python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_repo
   --publish \
   --task-id "<task_id>"
 
-# 覆盖更新模式（指定 --target-id 原地更新）
+# 覆盖更新模式（⚠️ 仅限用户明确要求覆盖升级特定旧报告时使用；批量认领模式下严禁擅自触发）
 python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_report.py \
   --data report_data.json \
   --output "d:/我的APP/客户档案/<区域>/<公司名>_战略情报报告.html" \
@@ -193,6 +233,11 @@ python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_repo
   --validate \
   --publish \
   --task-id "<task_id>"
+
+# 阻塞熔断模式（遇到已破产或注销、无活跃运营主体的企业时直接标注阻塞）
+python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_report.py \
+  --block-task "<task_id>" \
+  --reason "目标企业已破产或注销，无活跃运营主体"
 ```
 
 ---
@@ -222,7 +267,7 @@ python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_repo
   "HAS_PHYSICAL_STORE": true,
   "COMMERCIAL_TYPE": "industrial_mro",
   "_COMMERCIAL_TYPE_OPTIONS": "heavy_machinery | machine_tool | outdoor_gear | medical_device | industrial_mro | building_materials | auto_parts | retail_supermarket",
-  "BANNER_PROMPT": "可选：显式覆盖的英文超写实生图提示词...",
+  "BANNER_PROMPT": "可选：显式覆盖的纯英文超写实生图提示词（严禁包含中文国家名称或任何中文字符）...",
   "BANNER_ALT": "门店外景实拍",
   "BANNER_LOCATION": "Kirov, Russia",
   "BANNER_TITLE": "Kristall-Elektro 战略情报报告",
@@ -268,8 +313,30 @@ python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_repo
     {"title": "洞察 2：高毛利业务对冲内卷", "tag": "结构优化", "color": "orange", "desc": "成套配电与商业照明毛利率保持在30%+..."}
   ],
 
-  "CHANNEL_CHART_TITLE": "业务业态与区域网络结构",
-  "CHART2_OPTION": { ... ECharts 配置对象 ... },
+  "CHANNEL_CHART_TITLE": "全渠道营收与业态结构分布 (USD 百万美元)",
+  "CHART2_OPTION": {
+    "tooltip": {
+      "trigger": "item",
+      "formatter": "{a} <br/>{b}: ${c}M ({d}%)"
+    },
+    "legend": {"bottom": "0%", "left": "center", "itemWidth": 12, "itemHeight": 12},
+    "series": [
+      {
+        "name": "渠道结构",
+        "type": "pie",
+        "radius": ["42%", "70%"],
+        "avoidLabelOverlap": true,
+        "itemStyle": {"borderRadius": 8, "borderColor": "#fff", "borderWidth": 2},
+        "label": {"show": true, "formatter": "{b}\n{d}%", "fontSize": 11},
+        "data": [
+          {"value": 85.0, "name": "线下直营大卖场"},
+          {"value": 28.5, "name": "B2B工程集采直供"},
+          {"value": 14.0, "name": "数字化电商平台"}
+        ]
+      }
+    ]
+  },
+  "_CHART2_NOTE": "⚠️ CHART2 默认首选空心环形图（Pie/Donut）；当分析 5 个以上跨国大区或多维复合数据时，允许自适应为水平/垂直柱状图 (Bar)，但互动提示均须换算为美金 ($M) 和百分比！",
 
   "CHANNELS_GRID_DATA": [
     {"title": "30+ 实体直营大卖场", "icon": "map-pin", "desc": "覆盖基洛夫及毗邻共和国核心商圈..."},
@@ -310,13 +377,34 @@ python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_repo
     "采购专线邮箱": "help@kristall43.ru"
   },
 
-  "SUPPLY_CHART_TITLE": "对华大宗商品采购估值与品类趋势",
+  "_ASIA_OFFICE_COMMENT": "⚠️ ASIA_OFFICE_DATA 必须严格遵循【真实可验证、严禁捏造】铁律：只有公开官方渠道可查实确凿常设实体（工商注册全称、确切物理地址）时方可填写。若确实没有代表处，必须直接设为 null，报告中彻底不出现这个模块，严禁拼接虚拟网络或占位符！",
+  "ASIA_OFFICE_DATA": null,
+  "_ASIA_OFFICE_DATA_EXAMPLE_WHEN_VERIFIED": {
+    "has_office": true,
+    "office_type": "常设驻华采购办公室 / 亚太直采中心",
+    "entity_name": "真实注册全称（如：宜家供应链管理（上海）有限公司 / 某集团香港有限公司）",
+    "address": "经官方查实的真实写字楼物理地址",
+    "contact": {
+      "email": "官方采购直联邮箱（可查证）",
+      "phone": "官方办公座机（可查证）",
+      "key_roles": ["亚太区采购总监", "资深品类买手", "SQE 质量审核专家"]
+    },
+    "core_functions": [
+      {"title": "供应商准入与初审", "desc": "负责中国初选工厂的体系审计、BSCI 验厂与实际产能核实。"},
+      {"title": "样品国内测试封样", "desc": "接收国内样件并进行安全及跌落测试，合格后封样报送海外总部。"},
+      {"title": "商务核价与比价", "desc": "对接国内工厂 BOM 成本拆解，评估 FOB/CIF 离岸报价竞争力。"},
+      {"title": "出运前验货与口岸集运", "desc": "严格执行出货前 AQL 抽检并在国内枢纽港统一拼箱集运。"}
+    ],
+    "supplier_action_guide": "国内供应商与该常设办事处接洽的实操建议与打样注意事项..."
+  },
+
+  "SUPPLY_CHART_TITLE": "对华大宗商品采购估值与品类趋势 (USD 百万美元)",
   "CHART3_OPTION": {
     "tooltip": {"trigger": "axis", "axisPointer": {"type": "cross"}},
-    "legend": {"data": ["对华直采总金额 (百万¥/€/$)", "核心品类一", "核心品类二", "核心品类三"]},
+    "legend": {"data": ["对华直采总金额 ($M)", "核心品类一", "核心品类二", "核心品类三"]},
     "grid": {"left": "3%", "right": "4%", "bottom": "3%", "containLabel": true},
     "xAxis": {"type": "category", "data": ["2020", "2021", "2022", "2023", "2024", "2025(E)", "2026(E)"]},
-    "yAxis": {"type": "value", "name": "采购金额"},
+    "yAxis": {"type": "value", "name": "采购金额 (百万美元 $M)"},
     "series": [
       {
         "name": "对华直采总金额 (百万¥/€/$)",
@@ -409,6 +497,6 @@ python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_repo
 
 1. **结构化卡片全覆盖**：所有文本板块均必须通过 `XXX_DATA` 纯数据结构注入，严禁任何大段无格式裸文本。
 2. **自动净化与自愈**：自动剥离 Emoji、去除法律后缀、清洗非法 HTML。
-3. **生图双轨自愈（--auto-flow）**：未指定横幅时直连本地 CDP 9222 驱动 Google Flow 自动生成 16:9 现代店面实景图并优化嵌入。
+3. **生图双轨自愈（--auto-flow ➔ 内置生图技能降级）**：未指定横幅时优先直连本地 CDP 9222 驱动 Google Flow 自动生成 16:9 现代店面实景图并优化嵌入；若 Google Flow 生图失败（如 CDP 未连接、配额受限或连续渲染异常），**立即降级调用内置 `imagen` 技能或 `image-generator` 子代理**（同样必须使用纯英文提示词，严禁含中文国家名）生成 16:9 店面图，并通过 `--banner "<图片路径>"` 传入 `build_report.py` 完成嵌入与清理。
 4. **知识图谱互联与任务闭环**：自动互联站内关联企业超链接，发布后自动回写 `/api/agent/tasks/complete`。
 5. **过程临时文件自动清理（仅保留 HTML 报告）**：HTML 报告内置高保真 CSS、JS 与 Base64 门店横幅图，属于完全自包含的独立文件。流水线完成发布与回写后，必须自动清理构建过程中产生的中间临时文件（`report_data.json`、生成的本地 `.jpg` 店面图、`scratch/` 脚本等），确保客户档案目录下**仅保留最终的 `.html` 报告文件**。

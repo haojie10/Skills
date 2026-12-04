@@ -537,6 +537,140 @@ def generate_contact_path_html(contact_data):
     return f'<div class="space-y-2.5 text-xs">\n' + "\n".join(items) + "\n</div>"
 
 
+def generate_asia_office_html(asia_data):
+    """
+    生成亚洲采购办 / 驻华办事处专项全宽档案卡片。
+    【严禁捏造与完全静默铁律】：
+    若 asia_data 为 None、空、has_office 显式为 False，或无真实可查证工商实体，
+    必须返回空字符串 ""，彻底隐藏该模块，不留任何 DOM 痕迹！
+    """
+    if not asia_data or not isinstance(asia_data, dict):
+        return ""
+
+    # 1. 必须显式标记 has_office 为 True，否则坚决彻底隐藏，不出现任何模块
+    if not asia_data.get("has_office", False):
+        return ""
+
+    # 真实性防御：如果含有任何 XXXX 捏造占位符，坚决彻底隐藏
+    raw_str = json.dumps(asia_data, ensure_ascii=False)
+    if "XXXX" in raw_str or "xxxx" in raw_str or "待补充" in raw_str:
+        return ""
+
+    entity_name = str(asia_data.get("entity_name") or "").strip()
+    address = str(asia_data.get("address") or "").strip()
+
+    # 2. 真实性硬防线：必须具备确凿真实的独立法定全称与具体办公地址
+    # 严禁将代工厂、供应链产地、虚拟协同网络包装为代表处
+    invalid_keywords = [
+        "未设立", "未知", "无固定", "暂无", "虚拟", "代工厂", "代工", "协同网络", 
+        "对接网络", "产业带协同", "挂靠", "暂未查实", "合作方", "第三方", "待查"
+    ]
+    if not entity_name or any(k in entity_name for k in invalid_keywords):
+        return ""
+    if not address or any(k in address for k in invalid_keywords) or len(address) < 6:
+        return ""
+
+    office_type = asia_data.get("office_type") or "常设驻华采购办公室 / 亚太直采中心"
+    
+    # 3. 联系信息真实性清洗：严禁包含任何虚假占位符（如 XXXX、test 等）
+    contact = asia_data.get("contact") or {}
+    email = str(contact.get("email") or "").strip() if isinstance(contact, dict) else ""
+    phone = str(contact.get("phone") or "").strip() if isinstance(contact, dict) else ""
+    key_roles = contact.get("key_roles", []) if isinstance(contact, dict) else []
+
+    # 过滤占位符电话与邮箱
+    if any(p in phone.upper() for p in ["XXXX", "0000", "TEST", "****", "8888-8888"]):
+        phone = ""
+    if any(e in email.lower() for e in ["example.com", "test.com", "yourdomain"]):
+        email = ""
+
+    # 职能列表
+    functions = asia_data.get("core_functions") or []
+    guide = asia_data.get("supplier_action_guide") or ""
+
+    # 渲染左侧：实体与联络档案
+    roles_html = ""
+    if key_roles:
+        roles_badges = "".join([f'<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-[#ff641e]/10 text-[#ff641e] border border-[#ff641e]/20">{r}</span>' for r in key_roles])
+        roles_html = f'<div class="mt-2.5 pt-2.5 border-t border-[rgba(160,109,68,0.1)]"><span class="text-[10px] text-[#7a756f] block mb-1.5 font-bold uppercase tracking-wider">核心对接角色矩阵</span><div class="flex flex-wrap gap-1.5">{roles_badges}</div></div>'
+
+    email_html = f'<div class="flex items-center gap-1.5 text-[11px]"><i data-lucide="mail" size="13" class="text-[#ff641e] shrink-0"></i><a href="mailto:{email}" class="text-blue-600 hover:underline font-mono truncate">{email}</a></div>' if email else ""
+    phone_html = f'<div class="flex items-center gap-1.5 text-[11px]"><i data-lucide="phone" size="13" class="text-[#ff641e] shrink-0"></i><span class="text-[#3c3935] font-mono">{phone}</span></div>' if phone else ""
+
+    contact_block = ""
+    if email_html or phone_html:
+        contact_block = f'<div class="pt-2 border-t border-[rgba(160,109,68,0.1)] space-y-1">{email_html}{phone_html}</div>'
+
+    badge_status = '<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1"><i data-lucide="check-circle" size="11"></i> 官方常设实体（可公开核验）</span>'
+
+    # 渲染右侧：职能四宫格
+    fn_cards = []
+    if functions and isinstance(functions, list):
+        for fn in functions:
+            t = fn.get("title") or "核心管控职能"
+            d = fn.get("desc") or ""
+            fn_cards.append(f"""<div class="p-2.5 rounded-lg bg-white/80 border border-[rgba(160,109,68,0.12)]">
+                <strong class="text-[#3c3935] text-xs block mb-1 font-bold flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#ff641e]"></span>{t}
+                </strong>
+                <p class="text-[#7a756f] text-[11px] leading-relaxed">{d}</p>
+            </div>""")
+    else:
+        fn_cards.append("""<div class="p-3 rounded-lg bg-white/80 border border-[rgba(160,109,68,0.12)] col-span-2 text-center text-[#7a756f] text-xs">
+            负责中国及亚太区供应商的验厂审计、样品国内初测封样、出货前检验及离岸物流拼箱。
+        </div>""")
+
+    # 底部对接指引
+    guide_html = ""
+    if guide:
+        guide_html = f"""<div class="mt-4 pt-3 border-t border-[rgba(160,109,68,0.12)] flex items-start gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded bg-[#ff641e] text-white font-bold text-[10px] shrink-0 mt-0.5">对接通则</span>
+            <p class="text-[#7a756f] leading-relaxed text-[11px]"><strong class="text-[#3c3935]">中国供应商切入建议：</strong>{guide}</p>
+        </div>"""
+
+    fn_cards_str = "".join(fn_cards)
+    return f"""<div class="mt-6 sand-card p-6 border-l-4 border-l-[#ff641e]">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-4 pb-3 border-b border-[rgba(160,109,68,0.1)]">
+            <div class="flex items-center gap-2">
+                <div class="p-1.5 bg-[#ff641e]/10 text-[#ff641e] rounded-md"><i data-lucide="map-pin" size="18"></i></div>
+                <div>
+                    <h4 class="font-bold text-[#3c3935] text-base">亚洲采购办与对华供应链中心 (Asia Sourcing Office Profile)</h4>
+                    <span class="text-[11px] text-[#7a756f]">定位类型：{office_type}</span>
+                </div>
+            </div>
+            {badge_status}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+            <!-- 左侧：注册主体与物理网络 -->
+            <div class="md:col-span-5 p-3.5 rounded-xl bg-[#fdfbf7] border border-[rgba(160,109,68,0.15)] flex flex-col justify-between">
+                <div class="space-y-2">
+                    <div>
+                        <span class="text-[10px] text-[#7a756f] block uppercase font-bold tracking-wider">法人实体 / 机构全称</span>
+                        <strong class="text-[#3c3935] text-xs block leading-snug">{entity_name}</strong>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-[#7a756f] block uppercase font-bold tracking-wider">办公地址 / 辐射枢纽</span>
+                        <p class="text-[#555] text-[11px] leading-relaxed">{address}</p>
+                    </div>
+                    {contact_block}
+                </div>
+                {roles_html}
+            </div>
+            <!-- 右侧：职能矩阵 -->
+            <div class="md:col-span-7 flex flex-col justify-between">
+                <div>
+                    <span class="text-[10px] text-[#ff641e] block uppercase font-bold tracking-wider mb-2 flex items-center gap-1">
+                        <i data-lucide="briefcase" size="12"></i> 驻华/办事处核心管控职能矩阵 (Responsibilities)
+                    </span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {fn_cards_str}
+                    </div>
+                </div>
+                {guide_html}
+            </div>
+        </div>
+    </div>"""
+
 def generate_supply_flow_html(flow_list):
     """生成供应链 4 步流程方块"""
     if not flow_list or not isinstance(flow_list, list):
@@ -765,6 +899,12 @@ def auto_expand_pure_data(data_dict):
     if "CONTACT_PATH_DATA" in data_dict and not data_dict.get("SECTION_5_CONTACT_PATH"):
         data_dict["SECTION_5_CONTACT_PATH"] = generate_contact_path_html(data_dict["CONTACT_PATH_DATA"])
 
+    # 11.5 亚洲采购办 / 驻华办事处专卡
+    if "ASIA_OFFICE_DATA" in data_dict and not data_dict.get("SECTION_5_ASIA_OFFICE"):
+        data_dict["SECTION_5_ASIA_OFFICE"] = generate_asia_office_html(data_dict["ASIA_OFFICE_DATA"])
+    elif not data_dict.get("SECTION_5_ASIA_OFFICE"):
+        data_dict["SECTION_5_ASIA_OFFICE"] = ""
+
     # 12. 供应链 4 步流程
     if "SUPPLY_FLOW_DATA" in data_dict and not data_dict.get("SECTION_6_PROCUREMENT"):
         data_dict["SECTION_6_PROCUREMENT"] = generate_supply_flow_html(data_dict["SUPPLY_FLOW_DATA"])
@@ -926,7 +1066,7 @@ def try_generate_banner_with_flow(company_name, country_name, output_dir=None, d
             prompt=prompt,
             output_path=target_img,
             cdp_url="http://127.0.0.1:9222",
-            wait_seconds=32
+            wait_seconds=120
         ))
         if res.get("success") and os.path.exists(target_img):
             print(f"[SUCCESS] Google Flow 成功生成门店图: {target_img}")
@@ -965,7 +1105,10 @@ def build_html_from_data(data_dict, template_path=None, output_path=None, banner
     
     # 智能规范化 COMPETITORS（确保 4 段式管道：名称|国家|官网|【形态】品类与定位，便于平台精准裂变入库）
     if data_dict.get('COMPETITORS'):
-        raw_comps = [c.strip() for c in data_dict['COMPETITORS'].split(',') if c.strip()]
+        if isinstance(data_dict['COMPETITORS'], list):
+            raw_comps = [c.strip() for c in data_dict['COMPETITORS'] if isinstance(c, str) and c.strip()]
+        else:
+            raw_comps = [c.strip() for c in str(data_dict['COMPETITORS']).split(',') if c.strip()]
         cleaned_comps = []
         comp_data_map = {}
         if data_dict.get('COMPETITORS_DATA') and isinstance(data_dict['COMPETITORS_DATA'], list):
@@ -1109,6 +1252,38 @@ def complete_task(task_id, report_id, api_url="https://marketgraphic.cn", api_ke
         return False
 
 
+def fail_task(task_id, reason="目标企业已破产或注销，无活跃运营主体", api_url="https://marketgraphic.cn", api_key="automation_agent_secret"):
+    """向任务中心回写阻塞/失败状态（用于已破产、已注销或无效实体快速熔断）"""
+    endpoint = f"{api_url.rstrip('/')}/api/agent/tasks/fail"
+    payload = json.dumps({
+        "task_id": task_id,
+        "error_message": reason,
+        "reason": reason
+    }).encode('utf-8')
+    req = urllib.request.Request(
+        endpoint,
+        data=payload,
+        headers={
+            'Authorization': f'Bearer {api_key}',
+            'Content-Type': 'application/json; charset=utf-8'
+        },
+        method='POST'
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            body = resp.read().decode('utf-8')
+            res = json.loads(body)
+            if res.get('success'):
+                print(f"[OK] 任务已标注阻塞/失败 (Task ID: {task_id} | 原因: {reason})")
+                return True
+            else:
+                print(f"[WARN] 任务阻塞回写返回: {res.get('message') or res.get('error')}")
+                return False
+    except Exception as e:
+        print(f"[ERR] 任务阻塞回写失败: {e}")
+        return False
+
+
 def run_pipeline(args):
     """执行一体化流水线（纯 Python 模块调用，无外部 subprocess 损耗）"""
     # 1. 加载数据
@@ -1202,18 +1377,27 @@ def run_pipeline(args):
 
 def cli_main():
     parser = argparse.ArgumentParser(description="Company Insight Pro 报告全自动构建流水线")
-    parser.add_argument("--data", type=str, required=True, help="临时数据 JSON 文件路径")
+    parser.add_argument("--data", type=str, help="临时数据 JSON 文件路径")
     parser.add_argument("--template", type=str, help="HTML 母版路径（默认使用 assets/report-template.html）")
-    parser.add_argument("--output", type=str, required=True, help="输出 HTML 路径")
+    parser.add_argument("--output", type=str, help="输出 HTML 路径")
     parser.add_argument("--banner", type=str, help="横幅图片文件路径或所在目录")
     parser.add_argument("--target-id", type=str, help="覆盖更新时的已有报告 ID")
     parser.add_argument("--auto-flow", action="store_true", help="若无横幅图则自动连接 Google Flow CDP (9222) 生图")
     parser.add_argument("--validate", action="store_true", help="构建后自动执行合规门禁审计")
     parser.add_argument("--publish", action="store_true", help="审计通过后自动发布到 GlobalTradeBuddy 平台")
     parser.add_argument("--task-id", type=str, help="发布成功后向任务中心回写的 task_id")
+    parser.add_argument("--block-task", type=str, help="直接将指定 task_id 标注为阻塞/失败（用于已破产或已注销企业快速熔断）")
+    parser.add_argument("--reason", type=str, default="目标企业已破产或注销，无活跃运营主体", help="配合 --block-task 使用的阻塞原因说明")
     parser.add_argument("--no-clean", dest="clean", action="store_false", default=True, help="保留过程临时文件（默认会自动清理）")
 
     args = parser.parse_args()
+    if args.block_task:
+        ok = fail_task(args.block_task, reason=args.reason)
+        sys.exit(0 if ok else 1)
+
+    if not args.data or not args.output:
+        parser.error("--data 和 --output 为必填参数（除非使用 --block-task 模式）")
+
     run_pipeline(args)
 
 
