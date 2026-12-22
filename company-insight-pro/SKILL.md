@@ -17,14 +17,15 @@ description: 360度企业战略情报洞察工具。用于为特定企业生成�
 
 ### 1. 任务认领与前置查重门禁 (Claim & Check)
 
-#### 认领模式（当用户指示“认领下一个任务”时）：
-1. **禁止读取或修改本地静态清单文件**，直接向云端发起原子认领请求：
+#### 认领模式（仅限管理员主 Key；当用户指示“认领下一个任务”时）：
+1. **禁止读取或修改本地静态清单文件**，直接向云端发起原子认领请求（需本机配置 `GTB_API_KEY` 或 `AGENT_API_KEY`）：
    ```python
-   import urllib.request, json
+   import os, urllib.request, json
+   api_key = os.environ.get('GTB_API_KEY') or os.environ.get('AGENT_API_KEY', '')
    req = urllib.request.Request(
        'https://marketgraphic.cn/api/agent/tasks/claim',
        data=json.dumps({"worker_name": "antigravity", "tag": "antigravity"}).encode('utf-8'),
-       headers={'Content-Type': 'application/json', 'Authorization': 'Bearer automation_agent_secret'}
+       headers={'Content-Type': 'application/json', 'Authorization': f'Bearer {api_key}'}
    )
    res = json.loads(urllib.request.urlopen(req).read().decode('utf-8'))
    # 记录 task_id = res['task']['id'], company_name = res['task']['company_name']
@@ -87,8 +88,11 @@ description: 360度企业战略情报洞察工具。用于为特定企业生成�
 使用 `search_web` 穿透以下 8 大核心维度（每模块附带一手来源链接）：
 1. **概览与历史（500-800字）**：创立与发展历程、所有权架构、最新财年营业收入（Turnover / Revenue）、门店数及业态分布、行业地位与核心优势、对华直采战略定位。
 2. **财务与市场（【真实财报门禁（Truth-First）】）**：
-   * **硬核财报优先原则**：目标国官方商业登记与审计系统（如英国 Companies House, 俄罗斯 Spark/Checko/Audit-it, 拉脱维亚 Lursoft/Firmas, 西班牙 BORME/Einforma, 德国 Bundesanzeiger, 美国 SEC 等）披露的历史净营业额（Turnover / Revenue）与净利润，**必须逐年精准采用真实披露数据**，严禁人为平滑曲线或捏造历史趋势！
+   * **硬核财报优先原则**：目标国官方商业登记与审计系统（如英国 Companies House, 俄罗斯 Spark/Checko/Audit-it, 拉脱维亚 Lursoft/Firmas, 西班牙 BORME/Einforma, 德国 Bundesanzeiger, 美国 SEC 等）披露的历史净营业额（Turnover / Revenue）、毛利率与净利率，**必须逐年精准采用真实披露数据**，严禁人为平滑曲线或捏造历史趋势！
    * **实数与估算严格隔离**：仅在官方未公开具体年份数据时允许合理插值，且**未披露年份必须显式标注「(E)」或「(Est.)」**，严禁将估算包装为审计实数。
+   * 📊 **【图表 1 可视化形态规范（严格实数优先双轨制）】**：
+     * **场景 A：已公开披露损益表（上市公司或强制披露审计财报主体）**：必须采用 **双 Y 轴柱线混合图（Bar + Line）**，左轴展示年度销售额（柱状图，统一折算为 `$M` 或原币种并在标题注明），右轴展示**毛利率（%）**与**净利率（%）**两条平滑折线（若财报仅披露净利率或营业利润率而未单列毛利率，则如实绘制已披露的利润率折线）。
+     * **场景 B：未公开损益表（私营/家族企业或仅披露营收的子公司）**：**严禁编造逐年毛利率与净利率曲线**！`CHART1_OPTION` 仅绘制年度销售额/营收趋势柱状图（估算年份标注 `(E)`），并在 `FINANCE_INSIGHTS_DATA` 卡片中注明行业参考毛利/净利区间。
 3. **渠道与竞品**：门店网络区域分布、核心竞品（至少 3-5 家头部竞品）优劣势对比、消费人群画像。
    * 📊 **【图表 2 可视化形态规范（环形图优先原则）】**：
      * **默认首选：高保真环形饼图（Donut Pie Chart）**：
@@ -257,7 +261,7 @@ python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_repo
   "COMPETITORS": "ETM|俄罗斯|https://etm.ru|[专业工程分销] 全俄电气与工控综合分销龙头, Russky Svet|俄罗斯|https://russvet.ru|[专业工程分销] 跨国低压电气与照明工程分销巨头, Leroy Merlin|俄罗斯|https://leroymerlin.ru|[实体连锁零售] 大型DIY五金建材连锁大卖场",
   "_COMPETITORS_COMMENT": "⚠️ COMPETITORS 必须使用 4 段式管道格式：名称|国家|官网|【形态标签】主营品类与市场定位，直接服务于平台任务裂变与下一轮自动化调研",
   "PRODUCTS": "电子电气产品-电线电缆与低压配电,照明产品-LED商业照明,电子电气产品-开关插座与配电箱柜",
-  "_PRODUCTS_COMMENT": "⚠️ PRODUCTS 必须包含或使用前缀对齐 GTB 54 标准大类（如：家用电器、餐厨器皿、家具、通用机械及机械基础件、照明产品、电子消费品及信息产品、五金、工具、个人护理用具等），以便后台精准打标",
+  "_PRODUCTS_COMMENT": "⚠️ PRODUCTS 必须使用平台 54 个标准大类完整全称作为前缀（严禁简称，否则后台行业标签为空！）。54个标准大类全称：家用电器、电子消费品及信息产品、电子电气产品、照明产品、新能源汽车及智慧出行、车辆、汽车配件、摩托车、自行车、动力、电力设备、通用机械及机械基础件、加工机械设备、工程机械（室内/室外）、农业机械（室内/室外）、工业自动化及智能制造、五金、工具、新材料及化工产品、新能源、日用陶瓷、餐厨器皿、家居用品、玻璃工艺品、工艺陶瓷、礼品及赠品、节日用品、玩具、编织及藤铁工艺品、家居装饰品、园林用品、石材/铁艺制品（室外）、建筑及装饰材料、卫浴设备、家具、钟表眼镜、个人护理用具、宠物用品、男女装、童装、内衣、运动服及休闲服、裘革皮羽绒及制品、服装饰物及配件、纺织原料面料、家用纺织品、地毯及挂毯、鞋、箱包、办公文具、体育及旅游休闲用品、医药保健品及医疗器械、食品、乡村振兴特色产品、孕婴童用品",
   "CHANNELS": "专业电气连锁超商,工程与工业直供,数字化商城",
   "SUPPLIERS": "IEK, DKC, EKF, Gauss, TDM Electric",
   "CUSTOMERS": "区域建筑承包商,电力安装施工队,工业制造企业",
@@ -305,8 +309,23 @@ python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_repo
     {"year": "2024 年", "title": "全渠道深化", "desc": "荣获全俄最佳客户忠诚度大奖。"}
   ],
 
-  "FINANCE_CHART1_TITLE": "营业收入与增长趋势",
-  "CHART1_OPTION": { ... ECharts 配置对象 ... },
+  "FINANCE_CHART1_TITLE": "年度销售额与利润率趋势 (公开财报企业用双轴；未公开利润表企业仅展示营收)",
+  "CHART1_OPTION": {
+    "tooltip": {"trigger": "axis", "axisPointer": {"type": "cross"}},
+    "legend": {"data": ["销售额 ($M)", "毛利率 (%)", "净利率 (%)"]},
+    "grid": {"left": "3%", "right": "4%", "bottom": "3%", "containLabel": true},
+    "xAxis": {"type": "category", "data": ["2021", "2022", "2023", "2024", "2025(E)"]},
+    "yAxis": [
+      {"type": "value", "name": "销售额 ($M)"},
+      {"type": "value", "name": "利润率 (%)", "axisLabel": {"formatter": "{value}%"}}
+    ],
+    "series": [
+      {"name": "销售额 ($M)", "type": "bar", "data": [110.0, 125.0, 138.0, 152.0, 165.0], "itemStyle": {"color": "#2563eb", "borderRadius": [6, 6, 0, 0]}},
+      {"name": "毛利率 (%)", "type": "line", "yAxisIndex": 1, "smooth": true, "data": [31.2, 32.0, 32.5, 33.1, 33.4], "itemStyle": {"color": "#059669"}, "lineStyle": {"width": 3}},
+      {"name": "净利率 (%)", "type": "line", "yAxisIndex": 1, "smooth": true, "data": [5.4, 5.8, 6.2, 6.7, 6.9], "itemStyle": {"color": "#f59e0b"}, "lineStyle": {"width": 3}}
+    ]
+  },
+  "_CHART1_NOTE": "⚠️ 严格实数优先：仅当企业公开披露了真实毛利率/净利率时方使用上方双 Y 轴模板；未公开损益表的私营企业仅保留销售额单柱状图，严禁捏造逐年利润率曲线！",
   
   "FINANCE_INSIGHTS_DATA": [
     {"title": "洞察 1：营收逆势稳增", "tag": "韧性强劲", "color": "green", "desc": "主实体年营业额超7.7亿卢布..."},

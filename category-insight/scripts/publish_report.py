@@ -109,6 +109,9 @@ def fetch_report_library(api_url, api_key, timeout=8):
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
             data = json.loads(resp.read().decode('utf-8'))
         for rep in (data.get('reports') or []):
+            # 严格门禁：只允许链接客户洞察（360°企业战略情报研报），严禁链接品类洞察报告（product）
+            if (rep.get('category') or '').strip().lower() != 'customer':
+                continue
             rid = (rep.get('id') or '').strip()
             href = (rep.get('url') or (f"{api_url.rstrip('/')}/reports/{rid}" if rid else '')).strip()
             if not href:
@@ -131,26 +134,26 @@ def fetch_report_library(api_url, api_key, timeout=8):
         return {}
     return mapping
 
-_FUZZY_MIN_KEY_LEN = 4
+_FUZZY_MIN_KEY_LEN = 3
 
 def _lookup_report(entity, entity_map):
-    """在报告库映射中查找对应报告 URL（精确 -> 忽略大小写 -> 前缀/子串包含）"""
+    """在报告库映射中查找对应报告 URL（精确 -> 忽略大小写 -> 独立单词匹配，严禁子串包含误伤）"""
     if entity in entity_map:
         return entity_map[entity]
-    low = entity.lower()
+    low = entity.strip().lower()
     for k, v in entity_map.items():
-        if k.lower() == low:
+        if k.strip().lower() == low:
             return v
-    if len(low) < 4:
-        return None
-    for k, v in entity_map.items():
-        kl = k.lower()
-        if len(kl) < _FUZZY_MIN_KEY_LEN:
-            continue
-        if '<' in k or '>' in k:
-            continue
-        if low in kl or kl.startswith(low) or low.startswith(kl):
-            return v
+    # 严格独立单词匹配：防止如 ozon 误伤 autozone 等子串问题
+    try:
+        pattern = re.compile(rf'\b{re.escape(low)}\b', re.IGNORECASE)
+        for k, v in entity_map.items():
+            if '<' in k or '>' in k:
+                continue
+            if pattern.search(k):
+                return v
+    except Exception:
+        pass
     return None
 
 def _mask_raw_blocks(html_content):
@@ -297,8 +300,17 @@ def publish_report_file(html_path, target_url=None, api_key=None, enable_link=Tr
     # 读取环境变量
     env_vars = find_and_load_env()
     
-    gtb_api_url = target_url or env_vars.get('GTB_API_URL', 'https://marketgraphic.cn')
-    agent_api_key = api_key or env_vars.get('AGENT_API_KEY', 'automation_agent_secret')
+    gtb_api_url = target_url or os.environ.get('GTB_API_URL') or env_vars.get('GTB_API_URL', 'https://marketgraphic.cn')
+    # 优先级：命令行 --key > 环境变量 GTB_API_KEY/AGENT_API_KEY > 本地 .env > 共享投稿 Key（团队零配置即用）
+    agent_api_key = (
+        api_key
+        or os.environ.get('GTB_API_KEY')
+        or os.environ.get('AGENT_API_KEY')
+        or env_vars.get('GTB_API_KEY')
+        or env_vars.get('AGENT_API_KEY')
+        or 'gtb_contrib_5e9c2a8f4b1d7063e8a2c4f9b1d3a7c5'
+    )
+    submitter = (os.environ.get('GTB_SUBMITTER') or env_vars.get('GTB_SUBMITTER') or '').strip()
 
     with open(html_path, 'r', encoding='utf-8') as f:
         html_content = f.read()
@@ -404,6 +416,8 @@ def publish_report_file(html_path, target_url=None, api_key=None, enable_link=Tr
         "industry": industry_val,
         "tags": [p.strip() for p in products.split(',')] if products else ["品类洞察"]
     }
+    if submitter:
+        payload["submitter"] = submitter
 
     endpoint = f"{gtb_api_url.rstrip('/')}/api/agent/publish"
     data = json.dumps(payload).encode('utf-8')
@@ -428,6 +442,11 @@ def publish_report_file(html_path, target_url=None, api_key=None, enable_link=Tr
             resp_body = resp.read().decode('utf-8')
             res = json.loads(resp_body)
             if res.get('success'):
+                if res.get('status') == 'pending_review':
+                    sub_id = res.get('submissionId') or 'N/A'
+                    print(f"[OK] 报告已提交至待审核队列！Submission ID: {sub_id}")
+                    print("[INFO] 管理员审核通过后将自动上线至 GlobalTradeBuddy 平台。")
+                    return True
                 report_id = res.get('reportId') or res.get('id') or 'N/A'
                 print(f"[OK] Report published successfully! ID: {report_id}")
                 print(f"[OK] Online URL: https://marketgraphic.cn/reports/{report_id}")

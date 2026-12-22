@@ -1119,7 +1119,19 @@ def build_html_from_data(data_dict, template_path=None, output_path=None, banner
 
         default_country = data_dict.get('REGIONS', '').split(',')[0].strip() or '全球'
 
+        expanded_comps = []
         for c in raw_comps:
+            c_parts = [p.strip() for p in c.split('|')]
+            if len(c_parts) > 4:
+                # 容错自愈：若多条 4 段式管道被误用 '|' 拼接，按每 4 段自动拆分为独立竞品
+                for i in range(0, len(c_parts), 4):
+                    chunk = c_parts[i:i+4]
+                    if chunk and chunk[0]:
+                        expanded_comps.append('|'.join(chunk))
+            else:
+                expanded_comps.append(c)
+
+        for c in expanded_comps:
             parts = [p.strip() for p in c.split('|')]
             clean_cname = clean_legal_suffix(parts[0])
             matched_obj = comp_data_map.get(clean_cname.lower(), {})
@@ -1150,6 +1162,57 @@ def build_html_from_data(data_dict, template_path=None, output_path=None, banner
     for meta_key in ['SUMMARY', 'PRODUCTS', 'REGIONS', 'CHANNELS', 'CUSTOMERS', 'SISTER_PARENTS']:
         if meta_key in data_dict and isinstance(data_dict[meta_key], str):
             data_dict[meta_key] = strip_html_tags(data_dict[meta_key])
+
+    # 3.5 PRODUCTS 前缀同义词自动自愈（对齐平台 54 个标准大类，防止后台行业标签为空）
+    if data_dict.get('PRODUCTS') and isinstance(data_dict['PRODUCTS'], str):
+        alias_prefix_map = {
+            "精细化工产品": "新材料及化工产品",
+            "精细化工": "新材料及化工产品",
+            "化工产品": "新材料及化工产品",
+            "化工原料": "新材料及化工产品",
+            "新材料": "新材料及化工产品",
+            "医药及保健品": "医药保健品及医疗器械",
+            "医药保健品": "医药保健品及医疗器械",
+            "医疗器械": "医药保健品及医疗器械",
+            "食品及农产品": "食品",
+            "农产品": "食品",
+            "日化用品": "个人护理用具",
+            "美妆个护": "个人护理用具",
+            "个人护理": "个人护理用具",
+            "建材": "建筑及装饰材料",
+            "建筑材料": "建筑及装饰材料",
+            "电动工具": "工具",
+            "五金工具": "五金",
+            "新能源汽车": "新能源汽车及智慧出行",
+            "汽车零部件": "汽车配件",
+            "汽配": "汽车配件",
+            "小家电": "家用电器",
+            "厨电": "家用电器",
+            "照明灯具": "照明产品",
+            "灯具": "照明产品",
+            "消费电子": "电子消费品及信息产品",
+            "机械设备": "通用机械及机械基础件",
+        }
+        healed_items = []
+        healed_flag = False
+        for item in [x.strip() for x in re.split(r'[,，]', data_dict['PRODUCTS']) if x.strip()]:
+            if '-' in item:
+                prefix, rest = item.split('-', 1)
+                prefix_clean = prefix.strip()
+                if prefix_clean in alias_prefix_map:
+                    new_prefix = alias_prefix_map[prefix_clean]
+                    healed_items.append(f"{new_prefix}-{rest.strip()}")
+                    healed_flag = True
+                else:
+                    healed_items.append(item)
+            elif item in alias_prefix_map:
+                healed_items.append(alias_prefix_map[item])
+                healed_flag = True
+            else:
+                healed_items.append(item)
+        if healed_flag:
+            data_dict['PRODUCTS'] = ','.join(healed_items)
+            print(f"[AUTO-HEAL] 已自动将非标 PRODUCTS 前缀对齐为 54 标准大类: {data_dict['PRODUCTS']}")
 
     # 4. 判断是否具备实体门店 / 知名品牌展厅并处理横幅
     has_store_val = data_dict.get('HAS_PHYSICAL_STORE')
@@ -1224,8 +1287,23 @@ def build_html_from_data(data_dict, template_path=None, output_path=None, banner
     return rendered
 
 
-def complete_task(task_id, report_id, api_url="https://marketgraphic.cn", api_key="automation_agent_secret"):
+def resolve_runtime_api_key(explicit_key=None):
+    if explicit_key:
+        return explicit_key
+    env_key = os.environ.get('GTB_API_KEY') or os.environ.get('AGENT_API_KEY')
+    if env_key:
+        return env_key
+    if HAS_PUBLISH and hasattr(publish_report, 'find_and_load_env'):
+        env_vars = publish_report.find_and_load_env()
+        file_key = env_vars.get('GTB_API_KEY') or env_vars.get('AGENT_API_KEY')
+        if file_key:
+            return file_key
+    return "gtb_contrib_5e9c2a8f4b1d7063e8a2c4f9b1d3a7c5"
+
+
+def complete_task(task_id, report_id, api_url="https://marketgraphic.cn", api_key=None):
     """向任务中心回写完成状态"""
+    api_key = resolve_runtime_api_key(api_key)
     endpoint = f"{api_url.rstrip('/')}/api/agent/tasks/complete"
     payload = json.dumps({"task_id": task_id, "report_id": report_id}).encode('utf-8')
     req = urllib.request.Request(
@@ -1252,8 +1330,9 @@ def complete_task(task_id, report_id, api_url="https://marketgraphic.cn", api_ke
         return False
 
 
-def fail_task(task_id, reason="目标企业已破产或注销，无活跃运营主体", api_url="https://marketgraphic.cn", api_key="automation_agent_secret"):
+def fail_task(task_id, reason="目标企业已破产或注销，无活跃运营主体", api_url="https://marketgraphic.cn", api_key=None):
     """向任务中心回写阻塞/失败状态（用于已破产、已注销或无效实体快速熔断）"""
+    api_key = resolve_runtime_api_key(api_key)
     endpoint = f"{api_url.rstrip('/')}/api/agent/tasks/fail"
     payload = json.dumps({
         "task_id": task_id,
@@ -1328,7 +1407,7 @@ def run_pipeline(args):
         success, report_id = publish_report.publish_report_file(
             args.output,
             target_url="https://marketgraphic.cn",
-            api_key="automation_agent_secret",
+            api_key=resolve_runtime_api_key(),
             target_id=args.target_id
         )
 
@@ -1336,10 +1415,13 @@ def run_pipeline(args):
             print("[ERROR] 报告发布失败！")
             sys.exit(1)
 
-        # 6. 如果携带 task_id，完成原子回写
+        # 6. 如果携带 task_id 且为正式发布（非投稿待审核），完成原子回写
         if args.task_id:
-            print(f"\n[*] 正在向任务中心提交任务完成状态...")
-            complete_task(args.task_id, report_id)
+            if str(report_id).startswith("submission:"):
+                print("\n[*] 当前为投稿待审核模式，跳过任务中心自动回写。")
+            else:
+                print(f"\n[*] 正在向任务中心提交任务完成状态...")
+                complete_task(args.task_id, report_id)
 
     # 7. 清理过程临时文件（默认开启或通过 --clean 控制，保持目录整洁，仅保留自包含 HTML 报告）
     if getattr(args, 'clean', True):

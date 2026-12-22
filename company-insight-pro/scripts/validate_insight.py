@@ -183,7 +183,13 @@ def validate_html(html_path):
             print(f"  [OK] 成功匹配标准行业分类 ({len(matched_categories)} 项): {', '.join(matched_categories)}")
         if unmatched_products:
             print(f"  [WARN] ⚠️ 以下产品标签未能自动对齐平台 54 个标准大类: {', '.join(unmatched_products)}")
-            print(f"         建议使用标准大类前缀格式（例如：\"餐厨器皿-不锈钢餐具, 家具-快装家具\"）以确保在管理后台正常打标。")
+            print(f"         建议使用标准大类前缀格式（例如：\"新材料及化工产品-xxx, 餐厨器皿-不锈钢餐具, 家具-快装家具\"）以确保在管理后台正常打标。")
+        if not matched_categories:
+            print("  [ERROR] ❌ 产品标签 0 项命中平台 54 个标准行业大类，将导致后台行业标签为空！请修正为标准大类全称前缀。")
+            success = False
+    else:
+        print("  [ERROR] ❌ Meta -> products 缺失或为空，将导致后台行业标签为空！")
+        success = False
 
     # 3. 审计 Emoji 净化与自动修复
     print("[*] 正在审计正文及标题 Emoji 净化...")

@@ -11,6 +11,7 @@ import json
 import argparse
 import urllib.request
 import urllib.error
+import urllib.parse
 
 # 强制 UTF-8 控制台输出，彻底杜绝 Windows GBK 编码崩溃
 if hasattr(sys.stdout, 'reconfigure'):
@@ -85,30 +86,99 @@ def get_core_tokens(name):
         'sweden', 'sverige', 'norway', 'norge', 'denmark', 'danmark', 'finland', 'suomi',
         'austria', 'osterreich', 'österreich', 'switzerland', 'schweiz',
         'china', 'usa', 'uk', 'netherlands', 'belgium', 'europe',
+        'machine', 'machinery', 'tools', 'tool', 'products', 'product',
+        'equipment', 'supplies', 'supply', 'medical', 'electro',
+        'service', 'services', 'industrial', 'industries', 'systems', 'system',
         '360°', '企业战略情报报告', '战略情报报告', '客户洞察', '深度研报'
     }
     tokens = [w for w in cleaned.split() if w not in common_words and len(w) > 1]
     return tokens, cleaned
 
 
-def check_company_report(company_name, api_url=None, api_key=None):
-    """
-    检查平台是否已存在该公司的报告
-    返回 (is_duplicate: bool, matched_report: dict or None)
-    """
-    env_vars = find_and_load_env()
-    gtb_api_url = api_url or env_vars.get('GTB_API_URL', 'https://marketgraphic.cn')
-    agent_api_key = api_key or env_vars.get('AGENT_API_KEY', 'automation_agent_secret')
+_MULTI_PART_TLDS = {
+    'co.uk', 'org.uk', 'me.uk', 'com.au', 'net.au', 'org.au',
+    'co.nz', 'co.jp', 'ne.jp', 'com.br', 'com.cn', 'net.cn',
+    'org.cn', 'co.za', 'com.mx', 'com.ar', 'co.kr', 'com.tw', 'com.hk'
+}
 
-    target_tokens, clean_target = get_core_tokens(company_name)
-    if not clean_target or len(clean_target) < 2:
-        return False, None
+
+def extract_root_domain(url_or_domain):
+    """提取 URL 或域名的根域名（如 https://www.steadysticks.de/about -> steadysticks.de）"""
+    if not url_or_domain:
+        return ""
+    s = url_or_domain.strip().lower()
+    if not s:
+        return ""
+    if '://' not in s:
+        s = 'http://' + s
+    try:
+        host = urllib.parse.urlparse(s).hostname or ""
+    except Exception:
+        host = ""
+    if not host:
+        return ""
+    if host.startswith('www.'):
+        host = host[4:]
+    parts = [p for p in host.split('.') if p]
+    if len(parts) <= 2:
+        return '.'.join(parts)
+    last_two = '.'.join(parts[-2:])
+    if last_two in _MULTI_PART_TLDS and len(parts) >= 3:
+        return '.'.join(parts[-3:])
+    return last_two
+
+
+def is_country_match(country_a, country_b):
+    """判断两个国家/区域字符串是否存在交集"""
+    if not country_a or not country_b:
+        return True
+    tokens_a = {t.strip().lower() for t in re.split(r'[,，/;；、\s]+', country_a) if t.strip()}
+    tokens_b = {t.strip().lower() for t in re.split(r'[,，/;；、\s]+', country_b) if t.strip()}
+    if not tokens_a or not tokens_b:
+        return True
+    if tokens_a & tokens_b:
+        return True
+    for ta in tokens_a:
+        for tb in tokens_b:
+            if (len(ta) >= 2 and ta in tb) or (len(tb) >= 2 and tb in ta):
+                return True
+    return False
+
+
+def fetch_candidate_reports(gtb_api_url, agent_api_key, company_name, clean_target):
+    """优先使用服务端精准检索接口（1~2次请求），仅在接口异常时降级全库翻页"""
+    base_url = gtb_api_url.rstrip('/')
+    queries = []
+    for q in [company_name.strip(), clean_target]:
+        if q and q not in queries:
+            queries.append(q)
+
+    candidates = []
+    seen_ids = set()
+    try:
+        for q in queries[:2]:
+            url = f"{base_url}/api/agent/reports?company={urllib.parse.quote(q)}&category=customer"
+            req = urllib.request.Request(url, headers={"Authorization": f"Bearer {agent_api_key}"})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                data = json.loads(resp.read().decode('utf-8'))
+                items = data.get('matched')
+                if items is None:
+                    items = data.get('reports', [])
+                for item in (items or []):
+                    rid = item.get('id')
+                    if rid and rid not in seen_ids:
+                        seen_ids.add(rid)
+                        candidates.append(item)
+                if candidates:
+                    break
+        return candidates
+    except Exception as e:
+        print(f"[WARN] 精准检索接口异常，降级为全库翻页: {e}")
 
     all_reports = []
     page = 1
-    target_category = 'customer'
     while True:
-        url = f"{gtb_api_url.rstrip('/')}/api/agent/reports?page={page}&pageSize=200&category={target_category}"
+        url = f"{base_url}/api/agent/reports?page={page}&pageSize=200&category=customer"
         req = urllib.request.Request(url, headers={"Authorization": f"Bearer {agent_api_key}"})
         try:
             with urllib.request.urlopen(req, timeout=10) as resp:
@@ -124,9 +194,36 @@ def check_company_report(company_name, api_url=None, api_key=None):
         except Exception as e:
             print(f"[WARN] 获取平台报告索引失败 (page {page}): {e}")
             break
+    return all_reports
 
+
+def check_company_report(company_name, api_url=None, api_key=None, country=None, website=None):
+    """
+    检查平台是否已存在该公司的报告
+    返回 (is_duplicate: bool, matched_report: dict or None)
+    """
+    env_vars = find_and_load_env()
+    gtb_api_url = api_url or os.environ.get('GTB_API_URL') or env_vars.get('GTB_API_URL', 'https://marketgraphic.cn')
+    # 优先级：命令行 --key > 环境变量 GTB_API_KEY/AGENT_API_KEY > 本地 .env > 共享只读/投稿默认 Key
+    agent_api_key = (
+        api_key
+        or os.environ.get('GTB_API_KEY')
+        or os.environ.get('AGENT_API_KEY')
+        or env_vars.get('GTB_API_KEY')
+        or env_vars.get('AGENT_API_KEY')
+        or 'gtb_contrib_5e9c2a8f4b1d7063e8a2c4f9b1d3a7c5'
+    )
+
+    target_tokens, clean_target = get_core_tokens(company_name)
+    if not clean_target or len(clean_target) < 2:
+        return False, None
+
+    target_category = 'customer'
+    all_reports = fetch_candidate_reports(gtb_api_url, agent_api_key, company_name, clean_target)
     if not all_reports:
         return False, None
+
+    target_domain = extract_root_domain(website)
 
     # 精确匹配、双向包含与核心分词匹配（严格限制仅比对 customer 类型的企业客户报告）
     matched = None
@@ -138,46 +235,63 @@ def check_company_report(company_name, api_url=None, api_key=None):
         if any(kw in title for kw in ['品类洞察', '品类调研', '研发升级方案', '渠道调研报告', '渠道深度调研报告', '渠道对比']):
             continue
 
+        rep_primary = (r.get('primary_company') or '')
         rep_company = (r.get('company_name') or '')
-        
-        # 1. 尝试比对已有报告标题与已有报告主体名
-        candidates_to_check = [title, rep_company]
-        
+        rep_aliases = r.get('aliases') if isinstance(r.get('aliases'), list) else []
+
+        # 1. 尝试比对已有报告标题、主主体名与别名
+        candidates_to_check = [title, rep_primary, rep_company] + rep_aliases
+        name_hit = False
+
         for cand in candidates_to_check:
             if not cand:
                 continue
             cand_tokens, cand_clean = get_core_tokens(cand)
-            
+
             # 1.1 完全清洗后相等
             if clean_target == cand_clean:
-                matched = r
+                name_hit = True
                 break
-                
-            # 1.2 目标包含已有标题/名称（短名命中长任务名，如已有 "Middys" -> 命中 "Middy's Data & Electrical"）
-            if cand_clean and len(cand_clean) >= 3 and re.search(rf'\b{re.escape(cand_clean)}\b', clean_target, re.IGNORECASE):
-                matched = r
+
+            # 1.2 目标包含已有标题/名称（最小词边界长度提至 4）
+            if cand_clean and len(cand_clean) >= 4 and re.search(rf'\b{re.escape(cand_clean)}\b', clean_target, re.IGNORECASE):
+                name_hit = True
                 break
-                
-            # 1.3 已有标题包含目标名称（长已有报告命中短目标）
-            if clean_target and len(clean_target) >= 3 and re.search(rf'\b{re.escape(clean_target)}\b', cand_clean, re.IGNORECASE):
-                matched = r
+
+            # 1.3 已有标题包含目标名称（最小词边界长度提至 4）
+            if clean_target and len(clean_target) >= 4 and re.search(rf'\b{re.escape(clean_target)}\b', cand_clean, re.IGNORECASE):
+                name_hit = True
                 break
-                
-            # 1.4 核心词高重合匹配（如核心品牌词组高度重合）
+
+            # 1.4 核心词高重合匹配（重合度阈值提高到 0.75）
             if target_tokens and cand_tokens:
                 set_target = set(target_tokens)
                 set_cand = set(cand_tokens)
                 if set_target == set_cand:
-                    matched = r
+                    name_hit = True
                     break
                 if len(set_target) > 1 and len(set_cand) > 1:
                     inter = set_target.intersection(set_cand)
-                    if len(inter) / max(len(set_target), len(set_cand)) >= 0.6:
-                        matched = r
+                    if len(inter) / max(len(set_target), len(set_cand)) >= 0.75:
+                        name_hit = True
                         break
-        
-        if matched:
-            break
+
+        if not name_hit:
+            continue
+
+        # 2. 跨国同名实体消歧：若提供了国家与官网，且与已有报告的根域名和国家均不相同，则自动消歧放行
+        rep_region = (r.get('market_region') or r.get('region') or r.get('country') or '').strip()
+        rep_domain = extract_root_domain(r.get('website') or '')
+        if country and target_domain and rep_region and rep_domain:
+            if target_domain != rep_domain and not is_country_match(country, rep_region):
+                print(
+                    f"[消歧放行] 命中同名报告《{title}》(ID: {r.get('id')})，"
+                    f"但国家({country} vs {rep_region})与官网根域名({target_domain} vs {rep_domain})均不相同，判定为独立企业。"
+                )
+                continue
+
+        matched = r
+        break
 
     if matched:
         return True, matched
@@ -187,6 +301,8 @@ def check_company_report(company_name, api_url=None, api_key=None):
 def main():
     parser = argparse.ArgumentParser(description="GlobalTradeBuddy 平台报告查重门禁脚本")
     parser.add_argument("--company", required=True, help="目标公司/品牌名称（如: Action, Screwfix, Todo Mundo）")
+    parser.add_argument("--country", help="目标公司所属国家（可选，用于跨国同名消歧）")
+    parser.add_argument("--website", help="目标公司官网域名或 URL（可选，用于跨国同名消歧）")
     parser.add_argument("--url", help="平台 API 地址（可选）")
     parser.add_argument("--key", help="Agent API 密钥（可选）")
 
@@ -195,14 +311,20 @@ def main():
     company = args.company.strip()
     print(f"[*] 正在查重目标公司: {company} ...")
 
-    is_dup, report = check_company_report(company, api_url=args.url, api_key=args.key)
+    is_dup, report = check_company_report(
+        company,
+        api_url=args.url,
+        api_key=args.key,
+        country=args.country,
+        website=args.website,
+    )
 
     if is_dup and report:
         rep_id = report.get('id')
         rep_title = report.get('title', '')
         rep_url = report.get('url') or f"https://marketgraphic.cn/reports/{rep_id}"
-        rep_region = report.get('region') or report.get('country') or '未知'
-        rep_date = report.get('createdAt') or report.get('publishedAt') or '近期'
+        rep_region = report.get('market_region') or report.get('region') or report.get('country') or '未知'
+        rep_date = report.get('created_at') or report.get('createdAt') or report.get('publishedAt') or '近期'
 
         print("\n========================================================")
         print("[发现重复/已存在] 平台报告大厅中已收录该企业客户报告！")
