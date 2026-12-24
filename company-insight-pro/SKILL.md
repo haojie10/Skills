@@ -17,7 +17,15 @@ description: 360度企业战略情报洞察工具。用于为特定企业生成�
 
 ### 1. 任务认领与前置查重门禁 (Claim & Check)
 
-#### 认领模式（仅限管理员主 Key；当用户指示“认领下一个任务”时）：
+> **零配置免 API Key 说明**：普通成员调研指定企业并投稿至 GlobalTradeBuddy 平台时，**无需配置任何 `GTB_API_KEY` / `AGENT_API_KEY`，也无需认领任务或传 `--task-id`**。本技能 `scripts/` 下的 `check_report.py`、`build_report.py`、`publish_report.py` 均已内置共享投稿 Key，直接执行即可查重并提交至平台待审核队列；只有管理员执行云端任务认领/回写时才需要主 Key。
+
+#### 模式 A：直接调研指定企业（默认，零配置免 API Key）
+直接跳过云端认领，先运行下方查重门禁脚本（以本 `SKILL.md` 所在目录为 `<skill_dir>`）：
+```bash
+python <skill_dir>/scripts/check_report.py --company "目标公司名"
+```
+
+#### 模式 B：云端任务认领（仅限管理员主 Key；当用户明确指示“认领下一个任务”时）：
 1. **禁止读取或修改本地静态清单文件**，直接向云端发起原子认领请求（需本机配置 `GTB_API_KEY` 或 `AGENT_API_KEY`）：
    ```python
    import os, urllib.request, json
@@ -32,7 +40,7 @@ description: 360度企业战略情报洞察工具。用于为特定企业生成�
    ```
 2. **运行查重门禁脚本**：
    ```bash
-   python scripts/check_report.py --company "目标公司名"
+   python <skill_dir>/scripts/check_report.py --company "目标公司名"
    ```
    * 🚨 **【品类报告与客户报告物理隔离铁律（严禁跨类别覆盖）】**：
      * 平台报告分为两大独立资产体系：**品类出海洞察报告（`category='product'`）** 与 **客户战略情报报告（`category='customer'`）**。
@@ -75,7 +83,7 @@ description: 360度企业战略情报洞察工具。用于为特定企业生成�
 * **立即熔断停止**：**直接停止深度调研，严禁生成并发布空壳报告**（避免污染平台报告库资产与浪费生图配额）。
 * **一键标注阻塞**：直接调用流水线阻塞回写参数（或调用 `POST https://marketgraphic.cn/api/agent/tasks/fail`），将该任务标注为阻塞状态并记录明确核验原因：
   ```bash
-  python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_report.py \
+  python <skill_dir>/scripts/build_report.py \
     --block-task "<task_id>" \
     --reason "经商业登记核验，目标企业已破产或正式注销（Dissolved/Löschung），无活跃运营主体"
   ```
@@ -216,30 +224,43 @@ Leroy Merlin|俄罗斯|https://leroymerlin.ru|[实体连锁零售] 大型DIY五�
 
 ### 3. 一键自愈构建、发布与回写流水线 (Pipeline)
 
-调研数据存为临时 `report_data.json`，运行统一流水线命令即可完成：**全量纯数据卡片渲染 + 门店形态自动识别与横幅裁剪 + 业态自适应生图 Prompt 注入 + 竞品 4 段式管道智能融合成型 + Emoji/法律后缀自愈清洗 + 本地 Google Flow 自动生图 + 门禁审计 + 知识图谱互联发布 + 任务中心自动回写**！
+调研数据存为临时 `report_data.json`，基于本 `SKILL.md` 所在目录（记为 `<skill_dir>`，如 `~/.gemini/config/skills/company-insight-pro`）运行统一流水线命令即可完成：**全量纯数据卡片渲染 + 门店形态自动识别与横幅裁剪 + 业态自适应生图 Prompt 注入 + 竞品 4 段式管道智能融合成型 + Emoji/法律后缀自愈清洗 + 本地 Google Flow 自动生图 + 门禁审计 + 知识图谱互联发布 + 任务中心自动回写**！
+
+> **免 API Key 投稿铁律**：`build_report.py` 与 `publish_report.py` 均已内置默认共享投稿 Key。**普通成员投稿无需配置 `GTB_API_KEY` / `AGENT_API_KEY`**（严禁因为本机未设置环境变量而中止投稿或向用户索要 API Key）；未配置主 Key 时会自动投稿至平台待审核队列（返回 `Submission ID`），配置了管理员主 Key 时自动走直发上线通道。
 
 ```bash
-# 新建模式（支持一键自动调用本地 Google Flow 业态自适应生图闭环）
-python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_report.py \
+# 1) 默认新建与零配置投稿模式（无需 API Key，无需 --task-id）
+python <skill_dir>/scripts/build_report.py \
   --data report_data.json \
-  --output "d:/我的APP/客户档案/<区域>/<公司名>_战略情报报告.html" \
+  --output "<输出目录>/<公司名>_战略情报报告.html" \
+  --auto-flow \
+  --validate \
+  --publish
+
+# 2) 仅发布已有 HTML 报告（已生成 HTML 文件时直接调用）
+python <skill_dir>/scripts/publish_report.py "<输出目录>/<公司名>_战略情报报告.html"
+
+# 3) 管理员任务回写模式（仅在云端认领任务取得 task_id 时追加 --task-id）
+python <skill_dir>/scripts/build_report.py \
+  --data report_data.json \
+  --output "<输出目录>/<公司名>_战略情报报告.html" \
   --auto-flow \
   --validate \
   --publish \
   --task-id "<task_id>"
 
-# 覆盖更新模式（⚠️ 仅限用户明确要求覆盖升级特定旧报告时使用；批量认领模式下严禁擅自触发）
-python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_report.py \
+# 4) 覆盖更新模式（⚠️ 仅限管理员且用户明确要求覆盖升级特定旧报告时使用；批量认领模式下严禁擅自触发）
+python <skill_dir>/scripts/build_report.py \
   --data report_data.json \
-  --output "d:/我的APP/客户档案/<区域>/<公司名>_战略情报报告.html" \
+  --output "<输出目录>/<公司名>_战略情报报告.html" \
   --target-id "<已有报告ID>" \
   --auto-flow \
   --validate \
   --publish \
   --task-id "<task_id>"
 
-# 阻塞熔断模式（遇到已破产或注销、无活跃运营主体的企业时直接标注阻塞）
-python C:/Users/066/.gemini/config/skills/company-insight-pro/scripts/build_report.py \
+# 5) 阻塞熔断模式（管理员认领任务遇到已破产或注销、无活跃运营主体的企业时直接标注阻塞）
+python <skill_dir>/scripts/build_report.py \
   --block-task "<task_id>" \
   --reason "目标企业已破产或注销，无活跃运营主体"
 ```

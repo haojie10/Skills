@@ -691,6 +691,10 @@ def publish_report_file(html_path, target_url=None, api_key=None, target_id=None
                 with urllib.request.urlopen(retry_req) as resp:
                     res = json.loads(resp.read().decode('utf-8'))
                     if res.get('success'):
+                        if res.get('status') == 'pending_review':
+                            sub_id = res.get('submissionId') or 'N/A'
+                            print(f"[OK] 自愈重试提交至待审核队列成功！Submission ID: {sub_id}")
+                            return True, f"submission:{sub_id}"
                         report_id = res.get('reportId') or res.get('id') or 'N/A'
                         print(f"[OK] 自愈重试发布成功！ID: {report_id}")
                         return True, report_id
