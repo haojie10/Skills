@@ -153,6 +153,9 @@ python <skill_dir>/scripts/check_report.py --company "目标公司名"
 > 🚨 **【Google Flow 生图提示词纯英文铁律】**：
 > 无论是显式传入 `BANNER_PROMPT`，还是由流水线自动组装默认门店生图提示词，**提示词必须 100% 为纯英文，严禁包含任何中文国家名称或中文字符**（例如必须写 `in Germany` / `in Italy` / `in Poland`，严禁出现 `in 德国`）。Flow 模型对混杂中文国家名的 Prompt 极易触发渲染异常或生图失败。
 
+> 🚨 **【品牌门头 Logo 显式注入铁律】**：
+> 凡是开启实体门店生图（`HAS_PHYSICAL_STORE: true`），`BANNER_PROMPT` **必须显式包含目标企业的精确英文品牌名称与 Logo 招牌描述**（如 `prominent official "LIDL" logo signage on the building facade`，并去掉 `(Italy)` 等国别后缀），**严禁只写建筑配色或行业泛称**（如仅写 `discount supermarket`），否则生图模型极易渲染出 `SUPERMERCATO` 等通用假招牌！构建脚本亦会在检测到缺失品牌名时自动前置兜底注入。
+
 在调研中，必须精准识别企业的**商业业态与真实经营场所**，非黑即白地设置 `HAS_PHYSICAL_STORE: true | false`：
 
 #### A. 必须开启生图 & 横幅（`HAS_PHYSICAL_STORE: true`）：
@@ -292,7 +295,7 @@ python <skill_dir>/scripts/build_report.py \
   "HAS_PHYSICAL_STORE": true,
   "COMMERCIAL_TYPE": "industrial_mro",
   "_COMMERCIAL_TYPE_OPTIONS": "heavy_machinery | machine_tool | outdoor_gear | medical_device | industrial_mro | building_materials | auto_parts | retail_supermarket",
-  "BANNER_PROMPT": "可选：显式覆盖的纯英文超写实生图提示词（严禁包含中文国家名称或任何中文字符）...",
+  "BANNER_PROMPT": "可选：显式覆盖的纯英文超写实生图提示词（必须包含精确英文品牌门头 Logo 描述，严禁包含中文国家名称或任何中文字符）...",
   "BANNER_ALT": "门店外景实拍",
   "BANNER_LOCATION": "Kirov, Russia",
   "BANNER_TITLE": "Kristall-Elektro 战略情报报告",

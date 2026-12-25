@@ -1037,10 +1037,14 @@ def try_generate_banner_with_flow(company_name, country_name, output_dir=None, d
         import asyncio
         import flow_image_generator
 
-        # 1. 优先使用显式指定的 BANNER_PROMPT
+        # 1. 优先使用显式指定的 BANNER_PROMPT（并强制守卫品牌门头标识）
         prompt = ""
         if data_dict and data_dict.get("BANNER_PROMPT"):
             prompt = str(data_dict.get("BANNER_PROMPT")).strip()
+            clean_brand = re.sub(r"\s*\([^)]*\)\s*$", "", str(company_name or "")).strip()
+            if clean_brand and clean_brand.isascii() and clean_brand.lower() not in prompt.lower():
+                prompt = f'Prominent "{clean_brand}" corporate brand logo signage on the building facade, {prompt}'
+                print(f"[AUTO-FIX] BANNER_PROMPT 缺失品牌标识，已自动注入门头品牌: {clean_brand}")
 
         # 2. 如果未指定，使用业态模板引擎结合产品/渠道上下文智能组装
         if not prompt:
