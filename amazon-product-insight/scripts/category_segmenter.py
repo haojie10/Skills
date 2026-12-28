@@ -294,6 +294,27 @@ def generate_comparative_advantage_tags(
     if "hardboard" in lower_text or "thick cardboard" in lower_text or "mdf" in lower_text or "heavy duty" in lower_text:
         tags.append("🧱 2.5mm Rigid MDF/Hardboard Core" if use_english else "🧱 2.5mm高密硬质灰板/MDF内衬")
 
+    # EV Charger 专属核心比较优势特性
+    if "22kw" in lower_text:
+        tags.append("⚡ 22kW 3-Phase Fast Charge" if use_english else "⚡ 22kW 三相高速快充")
+    elif "7kw" in lower_text or "7.4kw" in lower_text or "7.2kw" in lower_text or "32a" in lower_text:
+        tags.append("⚡ 7kW / 32A Fast Charging" if use_english else "⚡ 7kW/32A 英国主流快充")
+    elif "3 pin" in lower_text or "3-pin" in lower_text or "13a" in lower_text or "10a" in lower_text:
+        tags.append("🔌 UK 3-Pin Plug-and-Play" if use_english else "🔌 英标3针即插即用便携充")
+
+    if "wifi" in lower_text or "app" in lower_text or "smart" in lower_text or "solar" in lower_text:
+        tags.append("📱 WiFi/App Smart Scheduling" if use_english else "📱 WiFi/App错峰预约充电")
+    if "ip65" in lower_text or "ip66" in lower_text or "ip67" in lower_text:
+        tags.append("🌧️ IP65/IP66 All-Weather Proof" if use_english else "🌧️ IP65/IP66 全天候户外防水")
+    if "10m" in lower_text or "10 m" in lower_text:
+        tags.append("📏 10m Extra-Long Reach Cable" if use_english else "📏 10米超长跨车位线缆")
+    elif "7.5m" in lower_text or "8m" in lower_text or "8 m" in lower_text:
+        tags.append("📏 7.5m-8m Extended Cable" if use_english else "📏 7.5-8米加长版线缆")
+    if "lcd" in lower_text or "display" in lower_text or "screen" in lower_text:
+        tags.append("🖥️ Real-Time LCD Status Screen" if use_english else "🖥️ 高清LCD实时电流屏显")
+    if "rcd" in lower_text or "type b" in lower_text or "6ma" in lower_text or "ukca" in lower_text:
+        tags.append("🛡️ Type A + 6mA DC RCD Safe" if use_english else "🛡️ 内置6mA直流漏电保护")
+
     final_tags = tags[:3]
     if not final_tags:
         if pack_cnt > 1:
@@ -384,12 +405,21 @@ def segment_products(products: List[Dict[str, Any]], rules: Dict[str, Any], curr
     valid_prices = [p["price"] for p in processed_list if p["price"] > 0]
     avg_price = round(sum(valid_prices) / len(valid_prices), 2) if valid_prices else global_avg
 
-    price_tiers = {
-        f"Budget Entry (< {currency_sym}18)": [p for p in processed_list if 0 < p["price"] < 18],
-        f"Mainstream Sweet Spot ({currency_sym}18 - {currency_sym}30)": [p for p in processed_list if 18 <= p["price"] <= 30],
-        f"Premium Value ({currency_sym}30 - {currency_sym}50)": [p for p in processed_list if 30 < p["price"] <= 50],
-        f"Professional / Hollywood Grade (> {currency_sym}50)": [p for p in processed_list if p["price"] > 50],
-    }
+    is_ev_charger = any(k in sample_text for k in ["ev charger", "type 2", "wallbox", "granny", "charging cable", "3 pin ev", "iec 62196"])
+    if is_ev_charger or avg_price > 80:
+        price_tiers = {
+            f"Accessories & Mounts (< {currency_sym}40)": [p for p in processed_list if 0 < p["price"] < 40],
+            f"Entry Portable & Short Cable ({currency_sym}40 - {currency_sym}100)": [p for p in processed_list if 40 <= p["price"] <= 100],
+            f"Mainstream Type 2 & 3-Pin ({currency_sym}100 - {currency_sym}180)": [p for p in processed_list if 100 < p["price"] <= 180],
+            f"Smart Wallbox & High-Power (> {currency_sym}180)": [p for p in processed_list if p["price"] > 180],
+        }
+    else:
+        price_tiers = {
+            f"Budget Entry (< {currency_sym}18)": [p for p in processed_list if 0 < p["price"] < 18],
+            f"Mainstream Sweet Spot ({currency_sym}18 - {currency_sym}30)": [p for p in processed_list if 18 <= p["price"] <= 30],
+            f"Premium Value ({currency_sym}30 - {currency_sym}50)": [p for p in processed_list if 30 < p["price"] <= 50],
+            f"Professional / Hollywood Grade (> {currency_sym}50)": [p for p in processed_list if p["price"] > 50],
+        }
     
     price_tier_stats = {}
     for t_name, t_items in price_tiers.items():
@@ -606,7 +636,17 @@ def segment_products(products: List[Dict[str, Any]], rules: Dict[str, Any], curr
         "Heavy-Duty Polyester & Oxford / 加密耐磨涤纶与牛津布 - Lidded Storage Box with Flip Top / 带盖防尘翻盖折叠储物箱": "加密涤纶牛津布带盖储物盒 (高承重抗撕裂/车库衣柜通用)",
         "Woven Cotton Rope Fabric / 编织纯棉绳软质布艺 - Rope / Fabric Tapered Storage Basket / 梯形/收口便携布艺收纳篮": "手工编织纯棉绳便携收纳篮 (母婴安全/无毛刺/客厅玩具杂物)",
         "Steel Frame & Oxford Fabric / 钢架支撑加厚织物 - Foldable Storage Cubes 11/13-Inch / 开放式折叠收纳方块(11/13寸)": "重磅钢架支撑折叠收纳方块箱 (内置金属支架/永不塌陷/高承重)",
-        "Steel Frame & Oxford Fabric / 钢架支撑加厚织物 - Foldable Steel-Frame Stackable Box / 钢架可堆叠大容量视窗箱": "重磅钢架加厚折叠储物箱 (双门视窗/不塌陷/立体堆叠)"
+        "Steel Frame & Oxford Fabric / 钢架支撑加厚织物 - Foldable Steel-Frame Stackable Box / 钢架可堆叠大容量视窗箱": "重磅钢架加厚折叠储物箱 (双门视窗/不塌陷/立体堆叠)",
+        # EV Charger 英国站细分名称 (中英精准映射)
+        "TPU Heavy-Duty Cable & PC/ABS / 耐磨TPU线缆与阻燃PC外壳 - Portable 3-Pin EV Charger (Granny Charger) / 便携式英标3针充电枪": "便携式英标3针随车充电枪 (10A-13A调流/LCD屏显/走量主力)",
+        "IP65 Rugged Polycarbonate / 高强IP65防水防压工程塑料 - Portable 3-Pin EV Charger (Granny Charger) / 便携式英标3针充电枪": "IP65户外防水便携3针充电枪 (耐碾压PC壳/6mA漏电保护/高口碑)",
+        "TPU Heavy-Duty Cable & PC/ABS / 耐磨TPU线缆与阻燃PC外壳 - Type 2 to Type 2 Charging Cable / Type 2 公对母充电线": "Type 2 公对母高柔TPU充电线 (7kW/22kW通用/5-10米多规格)",
+        "IP65 Rugged Polycarbonate / 高强IP65防水防压工程塑料 - Type 2 to Type 2 Charging Cable / Type 2 公对母充电线": "IP65户外防水Type 2充电线 (公共桩/家用无枪桩标配)",
+        "TPU Heavy-Duty Cable & PC/ABS / 耐磨TPU线缆与阻燃PC外壳 - 7kW/22kW Smart Wallbox Charger / 壁挂式智能家用充电桩": "7kW智能WiFi家用壁挂充电桩 (App错峰预约/OZEV合规/高客单)",
+        "Die-Cast Aluminum & Tempered Glass / 压铸铝合金与钢化玻璃面板 - 7kW/22kW Smart Wallbox Charger / 壁挂式智能家用充电桩": "压铸铝钢化玻璃高端智能充电桩 (PEN故障保护/高端别墅标配)",
+        "IP65 Rugged Polycarbonate / 高强IP65防水防压工程塑料 - 7kW/22kW Smart Wallbox Charger / 壁挂式智能家用充电桩": "IP65户外耐候7kW智能充电桩 (防晒防水/家用车道首选)",
+        "600D Oxford & EVA Carry Case / 便携收纳包与五金支架配件 - EV Cable Bag, Holster & Wall Mount / 充电线收纳包与挂架配件": "EV充电线收纳包与壁挂枪座配件 (600D防水/后备箱理线刚需)",
+        "TPU Heavy-Duty Cable & PC/ABS / 耐磨TPU线缆与阻燃PC外壳 - Commando / CEE Industrial EV Charger / 工业插头大功率便携充": "CEE工业蓝头32A便携充电枪 (7kW-22kW快充/露营房车/车库)"
     }
 
     def get_niche_title(mat: str, shape: str, n_key: str) -> str:

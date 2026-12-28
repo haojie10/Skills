@@ -139,8 +139,9 @@ def generate_excel_report(
     domain = "https://www.amazon.de" if is_de else ("https://www.amazon.co.uk" if is_uk else "https://www.amazon.com")
 
     header_font = Font(name="微软雅黑", size=11, bold=True, color="FFFFFF")
-    header_fill = PatternFill(start_color="1E293B", end_color="1E293B", fill_type="solid")
-    accent_fill = PatternFill(start_color="3B82F6", end_color="3B82F6", fill_type="solid")
+    # HOWSTODAY VI：常规表头用商务炭黑，竞品主库表头用品牌活力橙 #EA5504
+    header_fill = PatternFill(start_color="1A1A1A", end_color="1A1A1A", fill_type="solid")
+    accent_fill = PatternFill(start_color="EA5504", end_color="EA5504", fill_type="solid")
     regular_font = Font(name="微软雅黑", size=10)
     bold_font = Font(name="微软雅黑", size=10, bold=True)
     align_center = Alignment(horizontal="center", vertical="center", wrap_text=True)
@@ -248,7 +249,7 @@ def generate_excel_report(
                 cell.number_format = f"{currency_sym}#,##0.00"
             elif cell.column == 15:
                 cell.hyperlink = cell.value
-                cell.font = Font(name="微软雅黑", size=10, color="2563EB", underline="single")
+                cell.font = Font(name="微软雅黑", size=10, color="EA5504", underline="single")
                 cell.alignment = align_left
             else:
                 cell.alignment = align_left
@@ -297,8 +298,10 @@ def generate_excel_report(
     candle_score = sum(1 for k in ["flameless", "pillar candle", "taper candle", "votive", "tea light", "kerze", "wachs", "teelicht"] if k in sample_text)
     pillow_score = sum(1 for k in ["pillow", "kissen", "cushion", "pillow cover", "throw pillow", "pillow insert"] if k in sample_text)
     mirror_score = sum(1 for k in ["schminkspiegel", "kosmetikspiegel", "spiegel", "mirror", "kosmetik", "schmink", "makeup vanity"] if k in sample_text)
+    ev_charger_score = sum(1 for k in ["ev charger", "type 2", "wallbox", "granny", "charging cable", "3 pin ev", "iec 62196", "electric vehicle"] if k in sample_text)
 
-    is_xmas_storage = xmas_storage_score >= 2
+    is_ev_charger = ev_charger_score >= 2
+    is_xmas_storage = xmas_storage_score >= 2 and not is_ev_charger
     is_fabric_storage = (fabric_storage_score >= 2 and not is_xmas_storage) or ("fabric" in sample_text and "storage" in sample_text and not is_xmas_storage)
     is_mirror = (mirror_score >= 2 and lamp_score == 0 and not is_xmas_storage and not is_fabric_storage) or ("mirror" in sample_text and lamp_score == 0 and not is_xmas_storage and not is_fabric_storage)
     is_pillow = (pillow_score >= 2 and lamp_score == 0 and not is_xmas_storage and not is_fabric_storage) or ("pillow" in sample_text and lamp_score == 0 and not is_xmas_storage and not is_fabric_storage)
@@ -487,43 +490,87 @@ def generate_excel_report(
                 "8. 利润核算公式：预估到岸价(LDP) = FOB出厂价 + 中欧国际海运 + 欧盟关税 + 欧标打托 + 清关保险；零售商毛利率 = (MSRP - LDP) / MSRP。"
             ]
     elif is_uk:
-        margin_headers = [
-            "渠道与产品定位", f"建议零售价(MSRP, {currency_sym})", f"预计FOB出厂价({currency_sym})", 
-            "中英海运与费利克斯托拖车", "英国进口关税(2.5%)", "目的港杂费与英规打托", "清关代理与全险",
-            f"预估到岸完税(LDP/DDP, {currency_sym})", f"大卖场毛利额({currency_sym})", "零售商毛利率", "主要商超渠道匹配"
-        ]
-        sample_calcs = [
-            [
-                "极简金属细杆吧台灯 (单支走量装)", "£24.99", "£6.20", 
-                "£0.48", "£0.16", "£0.65", "£0.50", 
-                "£7.99", "£17.00", "68.0%", "John Lewis, Dunelm, Next Home, B&Q, TK Maxx UK"
-            ],
-            [
-                "极简金属细杆吧台灯 (双支精装礼盒)", "£44.99", "£11.50", 
-                "£0.85", "£0.29", "£0.95", "£0.70", 
-                "£14.29", "£30.70", "68.2%", "Costco UK, Harrods, Selfridges, 连锁酒吧餐厅集团"
-            ],
-            [
-                "北欧复古小蘑菇氛围灯 (床头书桌款)", "£29.99", "£7.20", 
-                "£0.52", "£0.18", "£0.70", "£0.55", 
-                "£9.15", "£20.84", "69.5%", "Dunelm, John Lewis, Oliver Bonas, Urban Outfitters UK"
-            ],
-            [
-                "璀璨水晶触控调光吧台灯 (浪漫西餐款)", "£32.99", "£7.80", 
-                "£0.58", "£0.21", "£0.75", "£0.60", 
-                "£10.34", "£22.65", "68.7%", "精品酒店餐饮集采, Harrods, Selfridges, TK Maxx"
+        if is_ev_charger:
+            margin_headers = [
+                "渠道与产品定位", f"建议零售价(MSRP, {currency_sym})", f"预计FOB出厂价({currency_sym})", 
+                "中英海运与费利克斯托拖车", "英国进口关税(3.5%)", "目的港杂费与英规打托", "清关代理与全险",
+                f"预估到岸完税(LDP/DDP, {currency_sym})", f"大卖场毛利额({currency_sym})", "零售商毛利率", "主要商超渠道匹配"
             ]
-        ]
-        methodology_notes = [
-            "1. 测算基准目标：针对 John Lewis、Dunelm、Next Home、B&Q 及大型连锁餐饮酒吧集团（Mitchells & Butlers, Wetherspoon），英国线下渠道准入采购毛利率硬性要求为 65% ~ 70%（覆盖店内高坪效端架陈列、试灯体验与损耗）。",
-            "2. 建议零售价 (MSRP)：严格锚定亚马逊英国站大盘热销第一梯队的实际走量价格带（单支 £24.99 / 双支礼盒 £44.99 / 复古小蘑菇 £29.99 / 璀璨水晶 £32.99）。",
-            "3. 海运与内陆干线拖车费：按标准 40HQ 高柜测算。单支灯包装体积约 0.0055 CBM，单柜可装约 11,800 支；中英航线盐田/宁波至费利克斯托(Felixstowe)/南安普敦(Southampton)远洋海运 + 英国内陆配送中心(DC)拖车合计约 £5,600/柜，单支分摊约 £0.48（双支装分摊约 £0.85）。",
-            "4. 英国海关进口关税：按英国海关商品编码 UK Global Tariff: 9405.21.40.00（LED台灯），关税税率为 2.5%。单支 £6.20 × 2.5% ≈ £0.16。",
-            "5. 港口杂费与英规打托：包含英国目的港码头操作费(THC)、海关舱单申报，及进入英国大卖场 DC 仓必须的 1200×1000 mm 标准英规免熏蒸托盘打托缠膜费，单支分摊约 £0.65。",
-            "6. 英国清关代理与货运险：包含英国 CDS 系统单票清关报关费、EORI 登记申报、仓至仓海运一切险(All Risks 110% CIF)及长途破损备品备件，单支合计约 £0.50。",
-            "7. 英国准入合规保障：全套取得 UKCA 认证 (EMC 2016 + Electrical Equipment Safety 2016)、UK RoHS、UK WEEE 废弃电子注册、UK Battery Regulations 及 UN38.3 锂电池安全鉴定报告。",
-            "8. 利润核算公式：预估到岸价(LDP) = FOB出厂价 + 中英国际海运 + 英国关税 + 英规打托 + 清关保险；零售商毛利率 = (MSRP - LDP) / MSRP。"
-        ]
+            sample_calcs = [
+                [
+                    "便携式英标3针充电枪 (6m 10A-13A调流款)", "£129.99", "£36.00", 
+                    "£2.40", "£1.26", "£1.80", "£1.50", 
+                    "£42.96", "£87.03", "67.0%", "Halfords, B&Q, Costco UK, Argos, Amazon UK"
+                ],
+                [
+                    "Type 2 公对母高柔TPU充电线 (7.5m 32A 7kW)", "£99.99", "£27.00", 
+                    "£1.90", "£0.95", "£1.45", "£1.20", 
+                    "£32.50", "£67.49", "67.5%", "Halfords, Screwfix, Toolstation, Euro Car Parts"
+                ],
+                [
+                    "Type 2 公对母高柔TPU充电线 (10m 22kW 三相)", "£139.99", "£38.00", 
+                    "£2.60", "£1.33", "£1.85", "£1.60", 
+                    "£45.38", "£94.61", "67.6%", "Halfords, Costco UK, 车队及企业采购"
+                ],
+                [
+                    "7kW 智能WiFi家用壁挂充电桩 (内置PEN保护)", "£349.99", "£98.00", 
+                    "£4.50", "£3.43", "£2.80", "£3.20", 
+                    "£111.93", "£238.06", "68.0%", "Screwfix, Toolstation, B&Q, CEF, Edmundson Electrical"
+                ],
+                [
+                    "EV充电线硬壳收纳包与壁挂枪座套装", "£24.99", "£5.20", 
+                    "£0.55", "£0.18", "£0.60", "£0.45", 
+                    "£6.98", "£18.01", "72.1%", "Halfords, B&Q, Argos, 4S店随车赠品集采"
+                ]
+            ]
+            methodology_notes = [
+                "1. 测算基准目标：针对 Halfords、Screwfix、B&Q、Toolstation、Costco UK 及 Argos 等英国主流汽车后市场与建材五金零售商，EV 充电设备含税零售毛利率目标需达到 55% ~ 68%（注：若按英国 20% VAT 扣除后不含税净零售价测算，67% 毛利率对应税后净毛利率约 58.7%）。",
+                "2. 建议零售价 (MSRP)：严格锚定亚马逊英国站大盘热销主力价格带（3针便携充 £129.99 / Type 2 7.5m线 £99.99 / 10m 22kW线 £139.99 / 7kW 智能壁挂桩 £349.99 / 收纳配件 £24.99）。",
+                "3. 中英海运与内陆拖车费：按标准 40HQ 高柜测算。6m 便携充硬壳包彩盒约 0.018 CBM，单柜可装约 3,400 套；中英海运至费利克斯托(Felixstowe)/南安普顿港 + 英国 DC 仓拖车约 £5,800/柜，单套分摊约 £1.90 ~ £2.60（壁挂桩约 £4.50）。",
+                "4. 英国海关进口关税：按英国海关商品编码 UK Global Tariff: 8504.40.95 / 8544.42.90（电动车充电器及带接头电缆），最惠国关税税率为 3.5%。便携充 £36.00 × 3.5% ≈ £1.26。",
+                "5. 港口杂费与英规打托：包含英国目的港码头操作费(THC)、CDS 申报及进入英国大卖场 DC 仓必须的 1200×1000 mm 标准英规免熏蒸托盘打托缠膜费，单件分摊约 £1.45 ~ £2.80。",
+                "6. 英国清关代理与货运险：包含英国 CDS 单票清关报关费、EORI 申报、仓至仓海运一切险(All Risks 110% CIF)及备品备件损耗，单件合计约 £1.20 ~ £3.20。",
+                "7. 英国准入合规保障：全套取得 UKCA & CE 认证、BS 1363 (带NTC温控与13A保险丝)、IEC 62196-2 (Type 2)、IEC 62752 (Type A + 6mA DC RCD)、UK WEEE 电子废弃物注册及 UK Smart Charge Points Regulations 2021 合规。",
+                "8. 利润核算公式：预估到岸价(LDP) = FOB出厂价 + 中英国际海运 + 英国关税 + 英规打托 + 清关保险；零售商毛利率 = (MSRP - LDP) / MSRP。"
+            ]
+        else:
+            margin_headers = [
+                "渠道与产品定位", f"建议零售价(MSRP, {currency_sym})", f"预计FOB出厂价({currency_sym})", 
+                "中英海运与费利克斯托拖车", "英国进口关税(2.5%)", "目的港杂费与英规打托", "清关代理与全险",
+                f"预估到岸完税(LDP/DDP, {currency_sym})", f"大卖场毛利额({currency_sym})", "零售商毛利率", "主要商超渠道匹配"
+            ]
+            sample_calcs = [
+                [
+                    "极简金属细杆吧台灯 (单支走量装)", "£24.99", "£6.20", 
+                    "£0.48", "£0.16", "£0.65", "£0.50", 
+                    "£7.99", "£17.00", "68.0%", "John Lewis, Dunelm, Next Home, B&Q, TK Maxx UK"
+                ],
+                [
+                    "极简金属细杆吧台灯 (双支精装礼盒)", "£44.99", "£11.50", 
+                    "£0.85", "£0.29", "£0.95", "£0.70", 
+                    "£14.29", "£30.70", "68.2%", "Costco UK, Harrods, Selfridges, 连锁酒吧餐厅集团"
+                ],
+                [
+                    "北欧复古小蘑菇氛围灯 (床头书桌款)", "£29.99", "£7.20", 
+                    "£0.52", "£0.18", "£0.70", "£0.55", 
+                    "£9.15", "£20.84", "69.5%", "Dunelm, John Lewis, Oliver Bonas, Urban Outfitters UK"
+                ],
+                [
+                    "璀璨水晶触控调光吧台灯 (浪漫西餐款)", "£32.99", "£7.80", 
+                    "£0.58", "£0.21", "£0.75", "£0.60", 
+                    "£10.34", "£22.65", "68.7%", "精品酒店餐饮集采, Harrods, Selfridges, TK Maxx"
+                ]
+            ]
+            methodology_notes = [
+                "1. 测算基准目标：针对 John Lewis、Dunelm、Next Home、B&Q 及大型连锁餐饮酒吧集团（Mitchells & Butlers, Wetherspoon），英国线下渠道准入采购毛利率硬性要求为 65% ~ 70%（覆盖店内高坪效端架陈列、试灯体验与损耗）。",
+                "2. 建议零售价 (MSRP)：严格锚定亚马逊英国站大盘热销第一梯队的实际走量价格带（单支 £24.99 / 双支礼盒 £44.99 / 复古小蘑菇 £29.99 / 璀璨水晶 £32.99）。",
+                "3. 海运与内陆干线拖车费：按标准 40HQ 高柜测算。单支灯包装体积约 0.0055 CBM，单柜可装约 11,800 支；中英航线盐田/宁波至费利克斯托(Felixstowe)/南安普敦(Southampton)远洋海运 + 英国内陆配送中心(DC)拖车合计约 £5,600/柜，单支分摊约 £0.48（双支装分摊约 £0.85）。",
+                "4. 英国海关进口关税：按英国海关商品编码 UK Global Tariff: 9405.21.40.00（LED台灯），关税税率为 2.5%。单支 £6.20 × 2.5% ≈ £0.16。",
+                "5. 港口杂费与英规打托：包含英国目的港码头操作费(THC)、海关舱单申报，及进入英国大卖场 DC 仓必须的 1200×1000 mm 标准英规免熏蒸托盘打托缠膜费，单支分摊约 £0.65。",
+                "6. 英国清关代理与货运险：包含英国 CDS 系统单票清关报关费、EORI 登记申报、仓至仓海运一切险(All Risks 110% CIF)及长途破损备品备件，单支合计约 £0.50。",
+                "7. 英国准入合规保障：全套取得 UKCA 认证 (EMC 2016 + Electrical Equipment Safety 2016)、UK RoHS、UK WEEE 废弃电子注册、UK Battery Regulations 及 UN38.3 锂电池安全鉴定报告。",
+                "8. 利润核算公式：预估到岸价(LDP) = FOB出厂价 + 中英国际海运 + 英国关税 + 英规打托 + 清关保险；零售商毛利率 = (MSRP - LDP) / MSRP。"
+            ]
     else:
         margin_headers = [
             "渠道与产品定位", "建议零售价(MSRP)", "预计FOB出厂价", 
@@ -1014,7 +1061,7 @@ def generate_html_report(
     for item in top_niches:
         rank = item.get("rank", 1)
         rank_badge = "bg-[#EA5504] text-white" if rank == 1 else ("bg-[#1A1A1A] text-white" if rank == 2 else ("bg-[#FF8533] text-white" if rank == 3 else "bg-slate-100 text-slate-700"))
-        comp_badge = "bg-[#FFF4ED] text-[#EA5504] border-[#FBD2B8]" if "极高" in item.get("competition", "") else ("bg-emerald-50 text-emerald-700 border-emerald-200" if "健康" in item.get("competition", "") else "bg-slate-100 text-slate-700 border-slate-200")
+        comp_badge = "bg-[#FFF4ED] text-[#EA5504] border-[#FBD2B8]" if "极高" in item.get("competition", "") else ("bg-white text-[#1A1A1A] border-[#1A1A1A]" if "健康" in item.get("competition", "") else "bg-slate-100 text-slate-700 border-slate-200")
         
         html_content += f"""
             <tr class="hover:bg-[#FFF4ED]/40 transition-colors">
@@ -1332,9 +1379,9 @@ def generate_html_report(
                 elif "Moat" in tag or "Trust" in tag or "Rating" in tag:
                     tag_cls = "bg-[#1A1A1A] text-white border-[#1A1A1A]"
                 elif "Lithium" in tag or "Battery" in tag or "Rechargeable" in tag or "USB-C" in tag or "2000mAh" in tag:
-                    tag_cls = "bg-emerald-50 text-emerald-800 border-emerald-200"
+                    tag_cls = "bg-white text-[#EA5504] border-[#EA5504]"
                 elif "Premium" in tag or "Benchmark" in tag:
-                    tag_cls = "bg-amber-50 text-amber-900 border-amber-200"
+                    tag_cls = "bg-[#1A1A1A] text-[#FF8533] border-[#1A1A1A]"
                 else:
                     tag_cls = "bg-slate-100 text-slate-700 border-slate-200"
                 tags_html += f"<span class='inline-flex items-center text-[10px] px-2 py-0.5 rounded font-semibold border {tag_cls}'>{tag}</span>"

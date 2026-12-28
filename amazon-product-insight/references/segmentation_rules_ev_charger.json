@@ -1,0 +1,193 @@
+{
+  "materials": {
+    "TPU Heavy-Duty Cable & PC/ABS / 耐磨TPU线缆与阻燃PC外壳": [
+      "tpu",
+      "copper",
+      "thermoplastic",
+      "polycarbonate",
+      "abs",
+      "flame retardant",
+      "ul94",
+      "cable"
+    ],
+    "Die-Cast Aluminum & Tempered Glass / 压铸铝合金与钢化玻璃面板": [
+      "aluminum",
+      "aluminium",
+      "alloy",
+      "metal",
+      "tempered glass",
+      "steel",
+      "heavy duty metal"
+    ],
+    "IP65 Rugged Polycarbonate / 高强IP65防水防压工程塑料": [
+      "ip65",
+      "ip66",
+      "ip67",
+      "ip54",
+      "waterproof",
+      "weatherproof",
+      "ik10",
+      "ik08"
+    ],
+    "600D Oxford & EVA Carry Case / 便携收纳包与五金支架配件": [
+      "oxford",
+      "eva",
+      "nylon",
+      "bag",
+      "pouch",
+      "case",
+      "holster",
+      "bracket",
+      "holder",
+      "mount"
+    ]
+  },
+  "shapes_and_styles": {
+    "Portable 3-Pin EV Charger (Granny Charger) / 便携式英标3针充电枪": [
+      "3 pin",
+      "3-pin",
+      "granny",
+      "uk plug",
+      "bs1363",
+      "13a",
+      "10a",
+      "portable ev charger",
+      "domestic plug"
+    ],
+    "Type 2 to Type 2 Charging Cable / Type 2 公对母充电线": [
+      "type 2 to type 2",
+      "type 2 cable",
+      "charging cable",
+      "ev cable",
+      "iec 62196",
+      "mennekes",
+      "tethered",
+      "untethered"
+    ],
+    "7kW/22kW Smart Wallbox Charger / 壁挂式智能家用充电桩": [
+      "wallbox",
+      "wall box",
+      "wall charger",
+      "home charger",
+      "smart charger",
+      "wifi",
+      "app control",
+      "rfid",
+      "ohme",
+      "easee",
+      "zappi",
+      "pod point",
+      "andersen",
+      "hypervolt",
+      "wall-mounted"
+    ],
+    "Commando / CEE Industrial EV Charger / 工业插头大功率便携充": [
+      "commando",
+      "cee",
+      "32a plug",
+      "16a plug",
+      "3 phase",
+      "three phase",
+      "22kw"
+    ],
+    "EV Cable Bag, Holster & Wall Mount / 充电线收纳包与挂架配件": [
+      "cable bag",
+      "storage bag",
+      "carry bag",
+      "wall mount",
+      "cable holder",
+      "holster",
+      "nozzle holder",
+      "hook",
+      "protector",
+      "cover"
+    ]
+  },
+  "scenes": {
+    "Home Driveway & Garage Wallbox / 家庭车库与私人车道日常补能": [
+      "home",
+      "garage",
+      "driveway",
+      "wallbox",
+      "outdoor",
+      "weatherproof",
+      "solar",
+      "off-peak",
+      "octopus"
+    ],
+    "Emergency Travel & 3-Pin Domestic / 随车应急与普通家用三孔插座": [
+      "portable",
+      "travel",
+      "3 pin",
+      "3-pin",
+      "granny",
+      "emergency",
+      "camping",
+      "caravan"
+    ],
+    "Public AC Pillar & Workplace Charging / 公共交流慢充桩与职场通勤": [
+      "public",
+      "workplace",
+      "type 2 to type 2",
+      "charging station",
+      "32a",
+      "22kw",
+      "7kw"
+    ],
+    "EV Cable Storage & Tidy Management / 车尾箱收纳与墙面理线管理": [
+      "bag",
+      "holder",
+      "hook",
+      "tidy",
+      "organizer",
+      "holster",
+      "boot",
+      "trunk"
+    ]
+  },
+  "power_and_features": {
+    "7kW - 7.4kW (32A Single Phase) / 7kW单相快充(英国主流)": [
+      "7kw",
+      "7.2kw",
+      "7.4kw",
+      "32a",
+      "single phase"
+    ],
+    "22kW (32A Three Phase) / 22kW三相高速充电": [
+      "22kw",
+      "11kw",
+      "3 phase",
+      "three phase"
+    ],
+    "2.3kW - 3.3kW (10A/13A UK 3-Pin) / 英标3针10A-13A便携慢充": [
+      "2.3kw",
+      "3kw",
+      "3.3kw",
+      "3.6kw",
+      "10a",
+      "13a",
+      "3 pin",
+      "3-pin"
+    ],
+    "WiFi/App Smart & Solar Compatible / App预约定时与光伏联动": [
+      "wifi",
+      "app",
+      "smart",
+      "solar",
+      "ocpp",
+      "rfid",
+      "bluetooth"
+    ],
+    "Adjustable Amp (6A-16A/32A) & Delay Timer / 多档调流与延时预约": [
+      "adjustable",
+      "delay",
+      "timer",
+      "lcd",
+      "screen",
+      "display",
+      "6a",
+      "8a",
+      "16a"
+    ]
+  }
+}

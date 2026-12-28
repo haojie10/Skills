@@ -119,17 +119,18 @@ def parse_reviews_count(rev_text: str) -> int:
 
 async def create_stealth_context(p, marketplace: str = "US") -> BrowserContext:
     """创建具备真实指纹特征的浏览器会话，支持多站点本地化与锁定货币"""
-    browser = await p.chromium.launch(
-        headless=True,
-        args=[
-            "--disable-blink-features=AutomationControlled",
-            "--no-sandbox",
-            "--disable-setuid-sandbox",
-            "--disable-infobars",
-            "--window-position=0,0",
-            "--ignore-certificate-errors",
-        ]
-    )
+    launch_args = [
+        "--disable-blink-features=AutomationControlled",
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-infobars",
+        "--window-position=0,0",
+        "--ignore-certificate-errors",
+    ]
+    try:
+        browser = await p.chromium.launch(headless=True, args=launch_args)
+    except Exception:
+        browser = await p.chromium.launch(channel="chrome", headless=True, args=launch_args)
     
     m_upper = marketplace.upper()
     if m_upper == "DE":
@@ -651,6 +652,19 @@ async def crawl_amazon(
             "christmas ornament organizer with dividers",
             "holiday storage container fabric"
         ]
+    elif any(k in kw_lower for k in ["ev charger", "ev charging", "wallbox", "type 2 charger", "electric car charger"]):
+        search_queries = [
+            "ev charger",
+            "portable ev charger uk 3 pin",
+            "ev charger cable type 2",
+            "type 2 to type 2 ev charging cable",
+            "ev home charger 7kw type 2",
+            "wallbox ev charger 7kw",
+            "3 pin to type 2 ev charger",
+            "type 2 ev charger cable 10m",
+            "ev charger wall mount holder",
+            "smart ev charger wifi app 7kw"
+        ]
     else:
         search_queries.extend([
             f"best {keyword}",
@@ -669,6 +683,8 @@ async def crawl_amazon(
         filter_terms = ["mirror", "spiegel", "makeup", "vanity", "light", "magnifying", "schmink"]
     elif any(k in kw_lower for k in ["candle", "kerze", "蜡烛", "flameless"]):
         filter_terms = ["candle", "kerze", "flameless", "flicker", "wax", "pillar", "taper", "tealight", "tea light", "votive"]
+    elif any(k in kw_lower for k in ["ev charger", "ev charging", "wallbox", "type 2 charger", "electric car charger"]):
+        filter_terms = ["ev", "type 2", "type2", "electric vehicle", "car charger", "wallbox", "7kw", "22kw", "3 pin", "3-pin", "charging cable", "iec 62196", "mennekes", "tesla"]
     elif any(k in kw_lower for k in ["lamp", "light", "leuchte", "lantern", "lighting", "台灯", "bar lamp"]):
         filter_terms = ["lamp", "light", "leuchte", "lantern", "lighting", "table", "bar", "desk", "nightlight"]
     else:
@@ -774,6 +790,8 @@ async def crawl_amazon(
                                 neg_check = any(nk in t_low for nk in ["costume", "dress", "sweater", "pajama", "socks", "curtain", "tree skirt only", "real tree only", "live tree", "pillow cover only"])
                             elif any(k in kw_lower for k in ["lamp", "light", "leuchte", "台灯"]):
                                 neg_check = any(nk in t_low for nk in ["floor lamp", "ceiling", "strip light", "wall sconce", "bulb only", "light bulb", "under cabinet", "cupboard", "wardrobe", "closet", "puck light", "tea light", "flameless candle", "clip on", "book light", "string lights", "fairy light", "pendant light", "chandelier", "mirror"])
+                            elif any(k in kw_lower for k in ["ev charger", "ev charging", "wallbox", "type 2 charger", "electric car charger"]):
+                                neg_check = any(nk in t_low for nk in ["iphone", "macbook", "ipad", "samsung", "phone charger", "laptop", "watch", "scooter", "e-bike", "ebike", "hoverboard", "12v battery charger", "cigarette lighter", "usb-c", "usb c", "car jump starter", "solar panel", "toy car"])
                             elif any(k in kw_lower for k in ["spiegel", "mirror", "化妆镜"]):
                                 neg_check = any(nk in t_low for nk in ["floor mirror", "full length", "standspiegel groß", "lamp only"])
                             else:

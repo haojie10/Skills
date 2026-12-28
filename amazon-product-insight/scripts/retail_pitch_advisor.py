@@ -41,8 +41,10 @@ def generate_retail_insights(segmented_data: Dict[str, Any], marketplace: str = 
         "kissenbezug", "kissenhülle", "kissenbezüge", "kissenhüllen", "dekokissen", "kissenfüllung", "sofakissen"
     ] if k in sample_text)
     mirror_score = sum(1 for k in ["schminkspiegel", "kosmetikspiegel", "makeup mirror", "vanity mirror", "makeup vanity"] if k in sample_text)
+    ev_charger_score = sum(1 for k in ["ev charger", "type 2", "wallbox", "granny", "charging cable", "3 pin ev", "iec 62196", "electric vehicle"] if k in sample_text)
 
-    is_xmas_storage = xmas_storage_score >= 2
+    is_ev_charger = ev_charger_score >= 2
+    is_xmas_storage = xmas_storage_score >= 2 and not is_ev_charger
     is_fabric_storage = (fabric_storage_score >= 2 and not is_xmas_storage) or ("fabric" in sample_text and "storage" in sample_text and not is_xmas_storage)
     is_mirror = (mirror_score >= 2 and lamp_score < 3 and not is_xmas_storage and not is_fabric_storage) or ("schminkspiegel" in sample_text and lamp_score < 3) or ("mirror" in sample_text and lamp_score == 0 and not is_xmas_storage and not is_fabric_storage)
     is_pillow = (pillow_score >= 2 and lamp_score < 3 and not is_xmas_storage and not is_fabric_storage) or ("pillow" in sample_text and lamp_score < 3 and not is_xmas_storage and not is_fabric_storage) or ("kissen" in sample_text and lamp_score == 0 and not is_xmas_storage and not is_fabric_storage)
@@ -61,7 +63,135 @@ def generate_retail_insights(segmented_data: Dict[str, Any], marketplace: str = 
         "avg_rating": 4.5 if is_fabric_storage else 4.4
     }
 
-    if is_xmas_storage:
+    if is_ev_charger:
+        # =================== EV Charger 英国/欧洲站专属逻辑 ===================
+        market_dyn = (
+            f"基于亚马逊英国站（Amazon.co.uk）{total_analyzed} 款热销样本分析，EV Charger 品类大盘均价为 {currency_sym}{avg_price:.2f}。"
+            "英国作为欧洲新能源汽车渗透率增速最快的市场之一（2035年全面禁售燃油车法案及 ZEV Mandate 强制配额推动），"
+            "私人住宅车道与公共交流慢充补能需求呈爆发式增长。当前亚马逊英国站呈现三大核心走量梯队："
+            "① 便携式英标 3 针随车充（Granny Charger，£100-£150，租房/应急/随车标配走量第一）；"
+            "② Type 2 公对母高柔充电线（5m/7.5m/10m，£75-£130，英国公共慢充桩普遍不带线，属刚性标配）；"
+            "③ 7kW 智能家用壁挂桩（Wallbox，£280-£550，支持 WiFi/App 错峰谷电如 Octopus Intelligent Go）。"
+        )
+        offline_opp = (
+            "英国主流汽车后市场、五金建材与大型商超渠道（Halfords 汽车连锁巨头, Screwfix / Toolstation 英国电工与建材集采王, "
+            "B&Q 翠丰家居建材, Argos, Costco UK 及大型电工批发商 CEF / Edmundson Electrical），"
+            "正全面扩充'Home & Portable EV Charging'货架专区。"
+            "英国买手采购极其看重：UKCA 认证、BS 1363 英标插头内置温控芯片（防止连续 10A/13A 满载烧毁插座）、"
+            "IEC 62196-2 Type 2 国标枪头、内置 Type A + 6mA DC 直流漏电保护，以及壁挂桩的 PEN 故障保护与 UK Smart Charge Points Regulations 2021 法规合规。"
+        )
+        verdict_text = "强烈推荐投入 (High Priority Investment - 英国新能源基础设施高毛利蓝海赛道)"
+        roi_text = (
+            "单品客单价高（£80~£450）、货值密度极佳。虽然电气合规门槛较高，但一旦通过 UKCA + CE + TUV/CEI 认证形成壁垒，"
+            "即可屏蔽低质白牌价格战。中国珠三角/长三角 EV 线束与充电模块供应链极其成熟，"
+            "UK 进口关税仅 3.5%~4.5%（HTS 8504.40），通过 Halfords / Screwfix / B&Q 线下渠道采购毛利率可达 52% ~ 62%，单柜货值与绝对毛利额远超普通日用百货。"
+        )
+        target_retailers = [
+            "Halfords (英国最大汽车配件与出行连锁，拥有 400+ 门店及安装服务网络)",
+            "Screwfix (翠丰旗下英国最大五金电工工具连锁，电工与家装采购首选)",
+            "B&Q (英国最大 DIY 家居建材连锁超市)",
+            "Toolstation (英国高频五金与电气工程建材连锁)",
+            "Costco UK (英国仓储会员制巨头，适合高客单 7kW 桩与 10m 便携充礼盒)",
+            "Argos (英国国民级高街百货目录零售商)"
+        ]
+        margin_pitch = (
+            f"• 建议零售价 (MSRP): {currency_sym}129.99 (3针便携充 6m) / {currency_sym}99.99 (Type 2 充电线 7.5m) / {currency_sym}349.99 (7kW 智能壁挂桩)\n"
+            f"• 离岸 FOB 目标出厂价: {currency_sym}36.00 (3针便携充) / {currency_sym}27.00 (Type 2 线) / {currency_sym}98.00 (7kW 壁挂桩)\n"
+            f"• 预估到岸完税到仓成本 (LDP 费利克斯托/南安普顿港至 UK DC): 约 {currency_sym}46.50 (便携充) / {currency_sym}35.00 (充电线) / {currency_sym}122.00 (壁挂桩)\n"
+            "• 在英国大卖场扣除 20% VAT（或按不含税净价测算）后，仍为 Halfords / Screwfix / B&Q 预留 55% ~ 64% 的丰厚零售毛利空间。"
+        )
+        compliance_pitch = (
+            "全套英国准入绿卡：UKCA & CE 双认证、BS 1363 (英标3针插头含保险丝与NTC温控)、"
+            "IEC 62196-2 (Type 2 枪头)、IEC 62752 (IC-CPD 便携控制盒)、IEC 61851-1、"
+            "Type A + 6mA DC RCD 漏电保护、RoHS/REACH；壁挂桩额外满足 UK Smart Charge Points Regulations 2021 & PEN Fault Protection。"
+        )
+        viability_assessment = {
+            "verdict": verdict_text,
+            "market_dynamics": market_dyn,
+            "offline_opportunity": offline_opp,
+            "return_on_investment": roi_text
+        }
+        product_development_roadmap = [
+            {
+                "priority": "第一主推走量款 (Volume Hero - 便携式英标3针 6A-13A 可调流带屏充 + 6米/8米高柔TPU线)",
+                "niche_name": champion_niche["title_zh"],
+                "target_audience": "英国无固定充电桩的公寓/排屋(Terraced House)电动车车主、PHEV混动车主及随车应急补能刚需人群",
+                "key_specs": "BS 1363 英标3针防过热温控插头 + 6A/8A/10A/13A 四档调流 + 1-12小时延时预约(适配夜间谷电) + IP65防水控制盒 + 高亮LCD实时电流/温度/电量屏显 + 600D牛津布圆形硬壳收纳包",
+                "color_combo": "经典哑光黑配品牌橙/工业蓝线缆 (70%) + 荧光高可视安全绿线缆 (30%)",
+                "target_msrp": f"{currency_sym}119.99 - {currency_sym}149.99",
+                "strategic_rationale": "无需专业电工上门安装、插上英国普通三孔插座即用，退货率低且复购/赠礼属性强，是 Halfords 与 Costco UK 最易上架的现金牛单品。"
+            },
+            {
+                "priority": "第二高客单标杆款 (High Margin Hero - 7kW 32A 智能WiFi壁挂充电桩 + 内置PEN保护)",
+                "niche_name": runner_up_niche["title_zh"],
+                "target_audience": "英国拥有私人车道(Driveway)或独立车库的纯电车主、Screwfix/CEF 持证电工安装渠道",
+                "key_specs": "7.4kW 32A 单相快充 + 内置 O-PEN 接地故障保护(省去昂贵接地棒施工) + Type A + 6mA DC RCD + WiFi/4G/Bluetooth + OCPP 1.6J(兼容 Octopus/OVO 谷电协议) + 防篡改封条",
+                "color_combo": "极简深空黑钢化玻璃面板 (60%) + 哑光白/枪灰压铸铝壳体 (40%)",
+                "target_msrp": f"{currency_sym}299.99 - {currency_sym}399.99",
+                "strategic_rationale": "内置 PEN 故障保护可为英国电工节省 £150-£200 挖地打接地桩的人工成本，在 Screwfix 与电工批发渠道具备极强议价与替代优势。"
+            }
+        ]
+        sampling_bom_guidelines = {
+            "mechanical_and_materials": [
+                {"part": "线缆护套与铜芯规格", "spec": "采用抗寒耐弯折高柔 TPU 护套线（3G2.5mm² + 0.5mm² 用于 13A 便携充；3G6.0mm² + 2×0.5mm² 用于 7kW 32A 线缆），纯无氧紫铜导体", "standard": "通过 EN 50620 EV 专用线缆标准，-30°C 低温弯折不硬化不开裂，承受 2 吨汽车轮胎静压碾压不断芯"},
+                {"part": "Type 2 枪头与外壳材质", "spec": "UL94 V-0 阻燃高抗冲 PC/ABS 合金外壳，枪头插针采用镀银铜合金（Silver-Plated Copper）+ 热塑性绝缘端帽", "standard": "满足 IEC 62196-2 与 IK10 抗冲击等级，插拔寿命 ≥ 10,000 次，温升严格控制 ≤ 50K"},
+                {"part": "防水密封与挂架/收纳包", "spec": "控制盒采用双色注塑或硅胶密封圈超声波/螺丝锁附，标配 600D 牛津布+EVA 硬壳收纳包及防尘硅胶帽", "standard": "控制盒达 IP65/IP66 户外淋雨防护等级，Type 2 枪头插合状态达 IP54/IP55，适应英国多雨潮湿气候"}
+            ],
+            "electrical_and_battery": [
+                {"part": "BS 1363 英标插头温控保护", "spec": "插头内部集成双路 NTC 高精度热敏电阻芯片（实时监测火线/零线插脚温度），搭配 13A 认证熔断保险丝", "standard": "当检测到老旧墙插接触不良导致温度 ≥ 75°C 时，0.5 秒内自动降流或切断电源，彻底杜绝插座烧熔风险"},
+                {"part": "漏电保护与安全芯片 (IC-CPD)", "spec": "内置 Type A (30mA AC) + 6mA DC 直流剩余电流互感器，配备继电器粘连检测、过压/欠压/过流/接地监测", "standard": "符合 IEC 62752 标准，漏电响应时间 ≤ 30ms，支持无地线模式可选切换（应对部分英国老式建筑电路）"},
+                {"part": "智能通信与法规合规 (Wallbox)", "spec": "内置 ESP32/WiFi+BLE 双模模组，支持 OCPP 1.6J 协议、随机延迟启动(Randomized Delay)及防篡改物理微动开关", "standard": "100% 满足英国《The Electric Vehicles (Smart Charge Points) Regulations 2021》强制准入法规"}
+            ],
+            "qc_and_packaging": [
+                {"part": "100% 全检与老化测试", "spec": "每台产品出厂前经过 4 小时满载（13A / 32A）热老化测试、耐压绝缘测试（2000V AC）及漏电脱扣实测", "standard": "不良率控制在 ≤ 0.2%，提供唯一序列号追溯标签与中文/英文出厂检验报告"},
+                {"part": "英国商超包装与合规标签", "spec": "5 层加厚瓦楞彩盒 + 高密度 EPE 珍珠棉定型内衬，外箱清晰印刷 UKCA、CE、WEEE 回收标识及 3-Pin 安全使用警示", "standard": "通过 ISTA-3A 跌落运输测试，彩盒预留欧洲条码（EAN-13）与防盗磁条贴位"}
+            ]
+        }
+        voc_avoidance_checklist = [
+            {
+                "pain_point": "【英标 3 针插头严重发热甚至烧熔墙插】英国老房子墙插老化，连续 13A 充电几小时后插头发烫变色",
+                "root_cause": "未在插头端置入 NTC 温度传感器，且部分厂家用 13A 满载虚标或劣质黄铜插脚导致接触电阻过大",
+                "engineering_fix": "BS 1363 插头内置高精度 NTC 温控芯片（75°C 自动降流/85°C 断电），默认出厂设定 10A 安全档位（可手动切 13A），插脚采用纯紫铜镀镍材质。"
+            },
+            {
+                "pain_point": "【英国雨天户外使用控制盒进水报错/跳闸】英伦多雨潮湿，放在车底淋雨后屏幕起雾或直接报故障",
+                "root_cause": "控制盒仅做普通卡扣拼接无硅胶密封圈，线缆进出线口防水格兰头（Cable Gland）锁紧力不足",
+                "engineering_fix": "升级为 IP66 级一体化灌胶工艺或双道硅胶 O 型密封圈+M25 锁紧式防水格兰头，屏幕视窗采用超声波焊接，通过 48 小时淋雨测试。"
+            },
+            {
+                "pain_point": "【冬季低温线缆变硬难以盘绕收纳】英国冬季 0°C 左右时普通 PVC 线缆僵硬如铁棍，放不进后备箱收纳包",
+                "root_cause": "为压缩成本使用低端 PVC 或回收料外被，低温玻璃化转变温度高",
+                "engineering_fix": "全系强制采用高弹性纯正 TPU（热塑性聚氨酯）外被线缆，-30°C 环境下依然柔软易盘绕，并标配加大号硬壳圆包（直径 ≥ 40cm）。"
+            },
+            {
+                "pain_point": "【部分车型（如 Tesla/MG/BYD）插枪报错不充电或无法解锁】握手信号不稳定导致半夜充电中断",
+                "root_cause": "CP（控制导引）占空比信号电压漂移或电磁锁微动开关公差过大",
+                "engineering_fix": "采用车规级 PWM 信号发生器与高精度电阻分压网络，出厂前覆盖英国主流车型（Tesla Model 3/Y, MG4, Kia Niro, VW ID.3/4, Nissan Leaf）实车联调测试。"
+            }
+        ]
+        retail_buyer_pitch_strategy = {
+            "target_retailers": target_retailers,
+            "pitch_pillars": [
+                {
+                    "pillar": "1. 精准卡位英国刚需场景 (3-Pin 便携充 + Type 2 线 + 7kW 桩三层矩阵)",
+                    "content": "覆盖英国 40% 无私人车道车主的应急/租房补能（3-Pin），以及 100% 车主公共慢充标配（Type 2 线），货架动销确定性极高。"
+                },
+                {
+                    "pillar": "2. 零客诉电气安全防线 (UKCA + NTC温控插头 + IP66)",
+                    "content": "针对英国老旧电路与多雨气候专项优化：插头温控防烧熔、IP66 防水防碾压、内置 6mA DC 漏电保护，将商超客退率压至 1% 以内。"
+                },
+                {
+                    "pillar": "3. 丰厚的英国渠道毛利空间 (55%~64% Retail Margin)",
+                    "content": margin_pitch
+                },
+                {
+                    "pillar": "4. 完整英国准入合规绿卡 (Full UKCA & Smart Regulations Compliance)",
+                    "content": compliance_pitch
+                }
+            ],
+            "merchandising_tips": "建议在 Halfords / B&Q 货架采用'硬壳收纳包+彩盒开窗'陈列，正面突出'UK 3-Pin Plug & Play / 10A-13A Safe Temp Control / 5-Year Warranty'核心卖点徽章，并提供线缆长度（5m/7.5m/10m）色标区分。"
+        }
+    elif is_xmas_storage:
         # =================== 圣诞与节庆收纳专属逻辑 ===================
         if is_de:
             market_dyn = (
