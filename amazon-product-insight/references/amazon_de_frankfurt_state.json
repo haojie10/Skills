@@ -1,0 +1,1 @@
+{"cookies": [], "origins": [{"origin": "https://www.amazon.de", "localStorage": [{"name": "aws_waf_referrer", "value": "{\"referrer\":\"\"}"}, {"name": "aws_waf_token_challenge_attempts", "value": "{\"attempts\":2,\"lastAttemptTimestamp\":1787889038000}"}]}]}

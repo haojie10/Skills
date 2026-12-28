@@ -1,0 +1,180 @@
+{
+  "materials": {
+    "Real Wax / 真实石蜡": [
+      "real wax",
+      "paraffin",
+      "echtwachs",
+      "soy wax",
+      "wax finish",
+      "wax coated",
+      "pure wax"
+    ],
+    "Glass Jar / 玻璃罩杯装": [
+      "glass",
+      "glass jar",
+      "hurricane glass",
+      "amber glass",
+      "smoke glass",
+      "mercury glass",
+      "glass cylinder"
+    ],
+    "Acrylic / 亚克力仿水晶": [
+      "acrylic",
+      "crystal",
+      "faceted",
+      "transparent",
+      "lucite",
+      "kristall"
+    ],
+    "Plastic / 耐候阻燃塑胶": [
+      "plastic",
+      "abs",
+      "outdoor waterproof",
+      "resin",
+      "weather resistant",
+      "kunststoff",
+      "polycarbonate"
+    ]
+  },
+  "shapes_and_styles": {
+    "Pillar Candle / 经典圆柱体套组": [
+      "pillar",
+      "block",
+      "stumpenkerze",
+      "cylindrical",
+      "3x4",
+      "3x5",
+      "3x6",
+      "tier pillar",
+      "3 pack pillar",
+      "5 pack pillar",
+      "9 pack pillar"
+    ],
+    "Taper Candle / 细长锥形长杆蜡烛": [
+      "taper",
+      "window candle",
+      "candlestick",
+      "candelabra",
+      "stabkerze",
+      "dinner candle",
+      "tall candle",
+      "slender"
+    ],
+    "Tea Light & Votive / 迷你茶蜡矮蜡烛": [
+      "tea light",
+      "tealight",
+      "votive",
+      "small candle",
+      "cr2032",
+      "teelicht",
+      "cup candle"
+    ],
+    "Floating Candle with Wand / 浮水与魔杖悬空": [
+      "floating",
+      "magic wand",
+      "wand",
+      "hanging candle",
+      "fishing line",
+      "harry",
+      "schwimmkerze",
+      "floating candles"
+    ],
+    "Melted Edge & Dripping / 融蜡滴泪波浪边": [
+      "melted edge",
+      "dripping",
+      "wavy edge",
+      "rustic edge",
+      "melt edge",
+      "dripping wax",
+      "vintage drip"
+    ]
+  },
+  "scenes": {
+    "Home Living & Fireplace / 居家壁炉餐桌": [
+      "fireplace",
+      "mantel",
+      "living room",
+      "dining table",
+      "bookshelf",
+      "cozy home",
+      "tabletop",
+      "bedroom",
+      "centerpiece"
+    ],
+    "Wedding & Banquet / 婚庆派对宴会": [
+      "wedding",
+      "party",
+      "event",
+      "centerpiece",
+      "banquet",
+      "church",
+      "reception",
+      "ceremony"
+    ],
+    "Halloween & Christmas / 万圣圣诞节庆": [
+      "halloween",
+      "christmas",
+      "holiday",
+      "tree",
+      "advent",
+      "window",
+      "seasonal",
+      "thanksgiving",
+      "weihnachten"
+    ],
+    "Outdoor & Waterproof / 户外露台庭院": [
+      "outdoor",
+      "patio",
+      "garden",
+      "waterproof",
+      "lantern filler",
+      "cemetery",
+      "grave",
+      "ip44",
+      "weatherproof"
+    ]
+  },
+  "power_and_features": {
+    "Remote & Timer / 遥控与定时循环": [
+      "remote",
+      "timer",
+      "2h 4h 6h 8h",
+      "10-key",
+      "wand remote",
+      "cycling timer",
+      "fernbedienung"
+    ],
+    "3D Moving Wick / 3D物理摆动火焰": [
+      "moving wick",
+      "3d flame",
+      "dancing flame",
+      "moving flame",
+      "magnetic wick",
+      "bewegliche flamme"
+    ],
+    "Embedded Fairy String / 嵌线星空微光": [
+      "embedded fairy",
+      "starry string",
+      "wire lights",
+      "starlight string",
+      "fairy lights",
+      "silver wire"
+    ],
+    "Rechargeable / Type-C充电座套组": [
+      "rechargeable",
+      "usb-c",
+      "charging base",
+      "charging station",
+      "wiederaufladbar",
+      "aufladbar"
+    ],
+    "AA/AAA Battery Long Life / 干电池长效": [
+      "2 aa",
+      "3 aaa",
+      "300 hours",
+      "500 hours",
+      "long battery life",
+      "battery operated"
+    ]
+  }
+}

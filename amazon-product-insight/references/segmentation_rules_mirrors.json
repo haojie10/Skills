@@ -1,0 +1,188 @@
+{
+  "materials": {
+    "ABS Engineering Plastic / ABS工程塑料": [
+      "abs",
+      "plastic",
+      "kunststoff",
+      "silicone",
+      "polycarbonate"
+    ],
+    "Metal / Chrome / Aluminum / 金属镀铬铝合金": [
+      "metal",
+      "aluminum",
+      "aluminium",
+      "chrome",
+      "stainless steel",
+      "brass",
+      "iron",
+      "metallic",
+      "alloy"
+    ],
+    "HD Silver Float Glass / 高清浮法银镜": [
+      "glass",
+      "silver mirror",
+      "frameless",
+      "hd glass",
+      "crystal",
+      "beveled",
+      "silver float"
+    ],
+    "Solid Wood & Bamboo / 实木与天然竹质": [
+      "wood",
+      "wooden",
+      "bamboo",
+      "walnut",
+      "solid wood base",
+      "timber"
+    ]
+  },
+  "shapes_and_styles": {
+    "Tri-Fold Panoramic / 三折全景多面折叠": [
+      "trifold",
+      "tri-fold",
+      "3-panel",
+      "3 panel",
+      "3-way",
+      "folding",
+      "3-fold",
+      "side panels"
+    ],
+    "Height-Adjustable Double-Sided / 台式双面升降放大镜": [
+      "double-sided",
+      "double side",
+      "2-sided",
+      "height adjustable",
+      "swivel",
+      "360 rotation",
+      "1x/10x",
+      "1x/20x",
+      "1x/30x",
+      "magnifying stand",
+      "adjustable stand",
+      "magnifying mirror",
+      "10x magnification",
+      "20x magnification",
+      "30x magnification",
+      "height-adjustable"
+    ],
+    "Tabletop Round & Oval / 台式单面补光圆镜": [
+      "tabletop",
+      "desktop",
+      "round",
+      "oval",
+      "circle",
+      "stand tray",
+      "base tray",
+      "ring light mirror",
+      "stand mirror"
+    ],
+    "Hollywood Vanity with Bulbs / 好莱坞大灯泡梳妆镜": [
+      "hollywood",
+      "bulbs",
+      "bulb",
+      "theater",
+      "vanity station",
+      "large dressing",
+      "9 bulbs",
+      "12 bulbs",
+      "15 bulbs",
+      "17x13",
+      "23x18"
+    ],
+    "Compact Travel Pocket / 便携随身差旅翻盖镜": [
+      "travel",
+      "compact",
+      "pocket",
+      "handbag",
+      "portable",
+      "purse",
+      "folding travel",
+      "mini mirror"
+    ],
+    "Wall-Mounted Extendable Arm / 卫浴双面伸缩壁挂镜": [
+      "wall-mounted",
+      "wall mounted",
+      "extendable arm",
+      "swivel arm",
+      "bathroom wall",
+      "scissor arm"
+    ],
+    "Suction Cup Magnifying / 强力吸盘微距放大镜": [
+      "suction cup",
+      "suction",
+      "shower mirror",
+      "lock suction"
+    ]
+  },
+  "scenes": {
+    "Bedroom Vanity & Dressing Table / 卧室梳妆台": [
+      "vanity",
+      "dressing table",
+      "bedroom",
+      "makeup table",
+      "dresser",
+      "desk"
+    ],
+    "Bathroom & Shaving / 卫浴剃须修眉": [
+      "bathroom",
+      "shower",
+      "shaving",
+      "wall",
+      "bath"
+    ],
+    "Travel & On-the-Go / 差旅随身手袋": [
+      "travel",
+      "handbag",
+      "on-the-go",
+      "purse",
+      "flight",
+      "portable trip",
+      "pocket"
+    ],
+    "Professional Salon & Studio / 专业影楼沙龙": [
+      "studio",
+      "salon",
+      "makeup artist",
+      "professional",
+      "commercial",
+      "live stream"
+    ]
+  },
+  "power_and_features": {
+    "USB-C Rechargeable Lithium / 循环快充锂电": [
+      "rechargeable",
+      "usb-c",
+      "type-c",
+      "lithium",
+      "2000mah",
+      "3000mah",
+      "4000mah",
+      "5000mah",
+      "battery rechargeable"
+    ],
+    "3 Color Lighting & Stepless Dimmer / 3色温无级调光": [
+      "3 color",
+      "3 lights",
+      "color modes",
+      "stepless dimming",
+      "touch control",
+      "dimmable",
+      "touch screen"
+    ],
+    "High Magnification 10X-30X / 高倍微距特写": [
+      "10x",
+      "20x",
+      "30x",
+      "magnifying",
+      "magnification",
+      "zoom"
+    ],
+    "Dual Power Mode (USB + Battery) / 双供电模式": [
+      "dual power",
+      "battery and usb",
+      "4x aaa",
+      "aa battery",
+      "usb plug"
+    ]
+  }
+}

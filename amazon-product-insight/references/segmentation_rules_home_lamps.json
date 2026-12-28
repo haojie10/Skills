@@ -1,0 +1,216 @@
+{
+  "materials": {
+    "Fabric Shade & Metal / 布艺灯罩与金属支架": [
+      "fabric",
+      "linen",
+      "cloth",
+      "stoff",
+      "leinen",
+      "textil",
+      "lampshade",
+      "drum shade",
+      "tissu",
+      "shade"
+    ],
+    "Solid Wood & Bamboo / 实木与天然竹质": [
+      "wood",
+      "wooden",
+      "holz",
+      "bamboo",
+      "bambus",
+      "walnut",
+      "timber",
+      "eiche",
+      "oak",
+      "pinewood"
+    ],
+    "Glass & Crystal / 玻璃与透光水晶": [
+      "glass",
+      "glas",
+      "crystal",
+      "kristall",
+      "amber glass",
+      "smoked glass",
+      "milchglas",
+      "frosted glass",
+      "blown glass"
+    ],
+    "Ceramic & Resin / 陶瓷与树脂艺术": [
+      "ceramic",
+      "keramik",
+      "resin",
+      "porcelain",
+      "pottery",
+      "terracotta",
+      "stoneware",
+      "gypsum",
+      "plaster",
+      "concrete",
+      "cement"
+    ],
+    "Metal / Iron / Aluminum / 现代金属铁艺铝合金": [
+      "metal",
+      "metall",
+      "iron",
+      "eisen",
+      "aluminum",
+      "aluminium",
+      "brass",
+      "messing",
+      "gold",
+      "chrome",
+      "matte black",
+      "steel",
+      "alloy"
+    ],
+    "ABS & Silicone / 环保塑胶硅胶": [
+      "abs",
+      "silicone",
+      "plastic",
+      "kunststoff",
+      "silikon"
+    ]
+  },
+  "shapes_and_styles": {
+    "Classic Drum & Conical Shade / 经典鼓型/锥形布罩台灯": [
+      "drum shade",
+      "conical",
+      "traditional",
+      "classic",
+      "table lamp with shade",
+      "fabric shade",
+      "fabric lamp",
+      "cylinder shade",
+      "lamp shade"
+    ],
+    "Touch Control Column & Base / 触控底座圆柱床头灯": [
+      "touch control",
+      "touch sensor",
+      "cylinder base",
+      "column",
+      "nightstand touch",
+      "bedside touch",
+      "touch lamp",
+      "base touch",
+      "cylinder"
+    ],
+    "Retro Mushroom & Bauhaus / 复古小蘑菇与包豪斯造型": [
+      "mushroom",
+      "pilz",
+      "bauhaus",
+      "dome",
+      "vintage mushroom",
+      "orange mushroom",
+      "curved dome"
+    ],
+    "Minimalist Linear & Arc / 现代极简线条与弧形灯": [
+      "minimalist",
+      "linear",
+      "arc",
+      "spiral",
+      "nordic",
+      "scandinavian",
+      "curved line",
+      "contemporary",
+      "slim"
+    ],
+    "Globe & Sphere Glass / 球形玻璃魔豆艺术台灯": [
+      "globe",
+      "sphere",
+      "round glass",
+      "ball",
+      "kugel",
+      "orb",
+      "bubble",
+      "moon"
+    ],
+    "Artistic Sculptural & Tripod / 艺术雕塑与三脚架造型": [
+      "sculpture",
+      "sculptural",
+      "tripod",
+      "dreibein",
+      "geometric base",
+      "abstract",
+      "statue"
+    ]
+  },
+  "scenes": {
+    "Bedroom Nightstand & Bedside / 卧室床头柜伴睡氛围": [
+      "bedroom",
+      "bedside",
+      "nightstand",
+      "schlafzimmer",
+      "nachttisch",
+      "sleep",
+      "nursery"
+    ],
+    "Living Room End Table & Sideboard / 客厅边几与玄关装饰": [
+      "living room",
+      "end table",
+      "sideboard",
+      "wohnzimmer",
+      "side table",
+      "console",
+      "accent"
+    ],
+    "Home Office Desk & Reading / 书房书桌护眼阅读": [
+      "office",
+      "desk",
+      "reading",
+      "study",
+      "schreibtisch",
+      "lesen",
+      "work"
+    ]
+  },
+  "power_and_features": {
+    "USB-A & USB-C Fast Charging Ports / 带USB多功能充电插口": [
+      "usb-c",
+      "usb a",
+      "usb port",
+      "usb charging",
+      "type-c",
+      "dual usb",
+      "fast charging",
+      "charging station",
+      "usb"
+    ],
+    "3-Way Touch Dimming & Stepless / 3档触控与平滑无级调光": [
+      "3-way dimmable",
+      "3 way dimmable",
+      "3 levels",
+      "stepless dimming",
+      "touch dimming",
+      "dimmable",
+      "dimmer",
+      "touch"
+    ],
+    "Cordless Rechargeable Lithium / 内置锂电无线充电移动": [
+      "rechargeable",
+      "cordless",
+      "battery operated",
+      "akku",
+      "lithium",
+      "portable",
+      "wireless",
+      "kabellos"
+    ],
+    "E26/E27 Replaceable Bulb Compatible / E27标准螺口配灯泡": [
+      "e27",
+      "e26",
+      "e14",
+      "bulb included",
+      "led bulb",
+      "replaceable bulb",
+      "screw base"
+    ],
+    "RGB Color Changing & Smart App / RGB幻彩与智能APP互联": [
+      "rgb",
+      "smart app",
+      "wifi",
+      "alexa",
+      "remote control",
+      "color changing"
+    ]
+  }
+}

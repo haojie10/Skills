@@ -1,0 +1,202 @@
+{
+  "materials": {
+    "Fabric & Linen Shade / 经典亚麻布艺灯罩": [
+      "fabric",
+      "linen",
+      "stoff",
+      "stoffschirm",
+      "tc fabric",
+      "beige shade",
+      "drum shade",
+      "white fabric",
+      "cloth"
+    ],
+    "Ceramic & Porcelain / 美式复古陶瓷与白瓷": [
+      "ceramic",
+      "porcelain",
+      "stoneware",
+      "pottery",
+      "keramik",
+      "glazed",
+      "terracotta"
+    ],
+    "Metal & Brushed Nickel / 现代拉丝五金与铁艺": [
+      "metal",
+      "iron",
+      "brushed nickel",
+      "brass",
+      "steel",
+      "bronze",
+      "black metal",
+      "alu",
+      "aluminum",
+      "gold metal"
+    ],
+    "Solid Wood & Rattan / 天然原木与手工藤编": [
+      "wood",
+      "wooden",
+      "timber",
+      "bamboo",
+      "rattan",
+      "wicker",
+      "holz",
+      "oak",
+      "walnut"
+    ],
+    "Glass & Crystal / 通透玻璃与璀璨水晶": [
+      "glass",
+      "crystal",
+      "seeded glass",
+      "ribbed glass",
+      "glas",
+      "clear glass",
+      "mercury glass"
+    ],
+    "Resin & Polyresin / 仿石复古雕花树脂": [
+      "resin",
+      "polyresin",
+      "carved",
+      "stone finish"
+    ]
+  },
+  "shapes_and_styles": {
+    "Modern Minimalist Cylinder / 现代极简触控圆柱灯": [
+      "touch lamp",
+      "touch control",
+      "minimalist cylinder",
+      "modern bedside",
+      "sleek lamp",
+      "small bedside"
+    ],
+    "Farmhouse Ceramic Vase / 美式复古陶瓷花瓶台灯": [
+      "ceramic table",
+      "vase lamp",
+      "farmhouse",
+      "rustic",
+      "coastal",
+      "antique",
+      "country rustic"
+    ],
+    "Classic Drum Shade Tabletop / 经典鼓形布艺台灯": [
+      "drum shade",
+      "classic",
+      "traditional",
+      "empire shade",
+      "bedside table lamp",
+      "nightstand lamp",
+      "table lamps for living room"
+    ],
+    "Tripod & Architectural / 几何三脚架与建筑艺术灯": [
+      "tripod",
+      "3 legs",
+      "architectural",
+      "geometric",
+      "mid-century"
+    ],
+    "Industrial Cage & Water Pipe / 美式复古铁艺工业笼灯": [
+      "industrial",
+      "cage",
+      "edison",
+      "rustic iron",
+      "open cage",
+      "wire cage"
+    ],
+    "Clamp & Gooseneck Architect / 夹子护眼学习长臂工作台灯": [
+      "clamp",
+      "gooseneck",
+      "architect",
+      "swing arm",
+      "desk lamp with clamp",
+      "reading light"
+    ],
+    "Candle Warmer Melting Lamp / 复古融烛灯与香薰台灯": [
+      "candle warmer",
+      "warmer lamp",
+      "candle melting",
+      "wax warmer"
+    ],
+    "Cordless Rechargeable Mushroom / 无线充电复古小蘑菇灯": [
+      "cordless",
+      "rechargeable",
+      "battery operated",
+      "mushroom",
+      "portable lamp"
+    ]
+  },
+  "scenes": {
+    "Bedroom Nightstand & Bedside / 卧室床头与床头柜": [
+      "bedroom",
+      "bedside",
+      "nightstand",
+      "sleeping",
+      "headboard"
+    ],
+    "Living Room End Table / 客厅沙发与边几边桌": [
+      "living room",
+      "end table",
+      "sofa table",
+      "accent",
+      "couch",
+      "side table"
+    ],
+    "Home Office & Study Desk / 书房书桌与办公学习": [
+      "desk",
+      "office",
+      "study",
+      "computer",
+      "work",
+      "reading",
+      "drafting"
+    ],
+    "Entryway Console & Dining / 玄关走廊与餐边柜": [
+      "console",
+      "entryway",
+      "buffet",
+      "hallway",
+      "dining"
+    ]
+  },
+  "power_and_features": {
+    "USB-A + Type-C Dual Fast Ports / 双USB快充接口": [
+      "usb",
+      "usb-c",
+      "type-c",
+      "usb ports",
+      "charging ports",
+      "dual usb"
+    ],
+    "3-Way Dimmable Touch Base / 3档触摸感应调光": [
+      "3-way",
+      "3 way",
+      "touch control",
+      "touch dimmable",
+      "stepless dimming",
+      "touch base",
+      "touch sensor"
+    ],
+    "Pair Set of 2 Value Pack / 双支成对超值礼盒装": [
+      "set of 2",
+      "2 pack",
+      "pair",
+      "2 lamps",
+      "set of two"
+    ],
+    "LED Bulb Included / 标配护眼高显指LED灯泡": [
+      "bulb included",
+      "led bulb included",
+      "free bulb",
+      "with bulb"
+    ],
+    "AC Power Outlet Included / 内置美规AC交流扩展插座": [
+      "ac outlet",
+      "power outlet",
+      "outlet plug"
+    ],
+    "Rotary Switch & Pull Chain / 经典拉绳与旋钮开关": [
+      "rotary switch",
+      "pull chain",
+      "rocker switch",
+      "push button"
+    ]
+  }
+}

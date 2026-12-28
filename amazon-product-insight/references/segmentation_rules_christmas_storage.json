@@ -1,0 +1,179 @@
+{
+  "materials": {
+    "600D Heavy Duty Oxford / 600D加厚防撕裂牛津布": [
+      "600d",
+      "oxford",
+      "heavy duty",
+      "tear proof",
+      "tear resistant",
+      "canvas",
+      "polyester fabric",
+      "durable fabric"
+    ],
+    "Waterproof Tarpaulin & PE / 加厚覆膜防水编织料": [
+      "pe",
+      "polyethylene",
+      "tarpaulin",
+      "waterproof fabric",
+      "woven pe",
+      "tarp"
+    ],
+    "Crystal Clear PVC / 高透加厚环保PVC视窗": [
+      "clear pvc",
+      "pvc",
+      "transparent",
+      "see-through",
+      "clear window",
+      "see through"
+    ],
+    "Reinforced Cardboard & PP / 2.5mm高强瓦楞灰板与PP插片": [
+      "cardboard",
+      "dividers",
+      "compartments",
+      "pp dividers",
+      "plastic insert",
+      "removable dividers",
+      "slotted"
+    ],
+    "Non-Woven & Polyester / 经济型透气无纺布": [
+      "non-woven",
+      "non woven",
+      "breathable fabric",
+      "polypropylene"
+    ]
+  },
+  "shapes_and_styles": {
+    "Christmas Tree Storage Bag / 圣诞树收纳袋(7.5-9ft/立式滚轮)": [
+      "tree storage",
+      "tree bag",
+      "artificial tree",
+      "trees up to 7.5",
+      "trees up to 9",
+      "rolling tree",
+      "standing tree",
+      "disassembled tree"
+    ],
+    "Ornament Storage Box / 圣诞球与挂件分格防碎收纳盒": [
+      "ornament storage",
+      "ornament box",
+      "ornament organizer",
+      "64 ornaments",
+      "128 ornaments",
+      "ornament container",
+      "bauble storage"
+    ],
+    "Wreath Storage Bag / 圣诞花环花圈圆形保护袋": [
+      "wreath storage",
+      "wreath bag",
+      "wreath container",
+      "24 inch wreath",
+      "30 inch wreath",
+      "36 inch wreath",
+      "round storage"
+    ],
+    "Gift Wrap & Ribbon Organizer / 包装纸与彩带长条收纳袋": [
+      "gift wrap",
+      "wrapping paper",
+      "wrapping storage",
+      "ribbon storage",
+      "wrap organizer",
+      "paper organizer",
+      "underbed wrap"
+    ],
+    "String Light Storage & Reels / 彩灯电线防缠绕线盘收纳": [
+      "light storage",
+      "string light",
+      "light reels",
+      "light spool",
+      "cord organizer",
+      "tangle free"
+    ],
+    "Multi-Purpose Holiday Storage Bin / 多功能节庆杂物整理箱": [
+      "holiday storage",
+      "storage bin",
+      "storage box",
+      "storage container",
+      "utility bag",
+      "tote"
+    ]
+  },
+  "scenes": {
+    "Attic & Basement / 阁楼与地下室长期防潮防尘": [
+      "attic",
+      "basement",
+      "long-term",
+      "storage room",
+      "dust proof",
+      "moisture proof"
+    ],
+    "Closet & Shelf / 衣柜与高处层架分类收纳": [
+      "closet",
+      "shelf",
+      "wardrobe",
+      "bedroom storage",
+      "cabinet"
+    ],
+    "Under Bed Storage / 床底隐形扁平收纳": [
+      "under bed",
+      "underbed",
+      "under-bed",
+      "slim",
+      "flat storage"
+    ],
+    "Garage & Workshop / 车库与杂物间耐磨防鼠": [
+      "garage",
+      "heavy duty storage",
+      "workshop",
+      "shed"
+    ],
+    "Living Room Post-Holiday / 客厅节后快速拆装整理": [
+      "living room",
+      "post holiday",
+      "after christmas",
+      "seasonal organization"
+    ]
+  },
+  "power_and_features": {
+    "Rolling Wheels / 双静音滚轮与重载滑轮": [
+      "wheels",
+      "rolling",
+      "wheel",
+      "roller",
+      "caster"
+    ],
+    "Adjustable Dividers / 模块化可拆卸自选隔板": [
+      "adjustable dividers",
+      "removable dividers",
+      "customizable compartments",
+      "modular"
+    ],
+    "Reinforced Webbing Handles / 加固十字承重尼龙织带提手": [
+      "reinforced handles",
+      "carry handles",
+      "webbing handles",
+      "sturdy handles",
+      "padded handles"
+    ],
+    "Dual Two-Way Zipper / 双向加粗防爆全开拉链": [
+      "dual zipper",
+      "two-way zipper",
+      "zipper closure",
+      "heavy duty zipper",
+      "wide opening"
+    ],
+    "Clear Label Slot & Window / 透明信息卡插槽与视窗": [
+      "label slot",
+      "card slot",
+      "clear window",
+      "identification tag",
+      "transparent window"
+    ],
+    "Moisture & Tear Resistant / 荷叶抗污防水防撕裂": [
+      "waterproof",
+      "water resistant",
+      "tear resistant",
+      "tear-proof",
+      "dustproof"
+    ]
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "materials": {
+    "Fabric & Linen / 经典亚麻布艺灯罩": [
+      "stoff",
+      "stoffschirm",
+      "fabric",
+      "linen",
+      "leinen",
+      "textil",
+      "lampshade",
+      "lampenschirm"
+    ],
+    "Metal / Aluminum / 铝合金金属阳极氧化": [
+      "metal",
+      "metall",
+      "aluminum",
+      "aluminium",
+      "alu",
+      "brass",
+      "messing",
+      "gold",
+      "bronze",
+      "iron",
+      "steel",
+      "stainless steel",
+      "alloy",
+      "eisen"
+    ],
+    "Solid Wood & Bamboo / 实木与天然竹质": [
+      "wood",
+      "wooden",
+      "holz",
+      "bamboo",
+      "bambus",
+      "walnut",
+      "timber",
+      "eiche"
+    ],
+    "Glass & Ceramic / 艺术玻璃与陶瓷": [
+      "glass",
+      "glas",
+      "ceramic",
+      "keramik",
+      "porzellan"
+    ],
+    "Acrylic & Crystal / 璀璨亚克力仿水晶": [
+      "crystal",
+      "kristall",
+      "acrylic",
+      "acryl",
+      "diamond",
+      "polycarbonate",
+      "translucent"
+    ],
+    "ABS Engineering Plastic / ABS工程塑料": [
+      "abs",
+      "plastic",
+      "kunststoff",
+      "silicone",
+      "silikon"
+    ]
+  },
+  "shapes_and_styles": {
+    "Classic Linen Lampshade / 经典亚麻布艺罩床头台灯": [
+      "stoffschirm",
+      "fabric shade",
+      "linen shade",
+      "classic bedside",
+      "stoff",
+      "lampshade"
+    ],
+    "Minimalist Column & Rod / 极简金属细杆立柱灯": [
+      "rod",
+      "column",
+      "cylinder",
+      "stick",
+      "pole",
+      "slim",
+      "thin stem",
+      "pillar",
+      "straight",
+      "tall",
+      "minimalist bar",
+      "fine rod",
+      "umbrella",
+      "shade"
+    ],
+    "Retro Mushroom & Dome / 复古小蘑菇半球穹顶灯": [
+      "mushroom",
+      "pilz",
+      "dome",
+      "kuppel",
+      "schirmlampe",
+      "vintage mushroom",
+      "semi-sphere",
+      "curved dome"
+    ],
+    "Diamond Crystal Cut / 璀璨切面钻石水晶灯": [
+      "diamond",
+      "crystal cut",
+      "rose light",
+      "diamond cut",
+      "faceted",
+      "sparkling",
+      "facet",
+      "prism"
+    ],
+    "Lantern & Vintage Kerosene / 复古手提风灯煤油灯": [
+      "lantern",
+      "laterne",
+      "kerosene",
+      "vintage lamp",
+      "candle lamp",
+      "handle",
+      "portable lantern"
+    ],
+    "Dumbbell & Waisted Column / 哑铃小蛮腰全金属灯": [
+      "dumbbell",
+      "waist",
+      "hourglass",
+      "hantel",
+      "sculptural",
+      "tapered"
+    ],
+    "Geometric Cube & Cone / 几何几何体造型灯": [
+      "cone",
+      "cube",
+      "geometric",
+      "pyramid",
+      "kegel",
+      "cuboid",
+      "sphere",
+      "globe",
+      "round",
+      "oval"
+    ]
+  },
+  "scenes": {
+    "Bar & Commercial Restaurant / 商用清吧与西餐厅": [
+      "bar",
+      "restaurant",
+      "dining",
+      "pub",
+      "cafe",
+      "bistro",
+      "hotel",
+      "commercial",
+      "gastronomie",
+      "lounge"
+    ],
+    "Bedroom Bedside & Living Ambient / 居家卧室床头与客厅氛围": [
+      "bedside",
+      "bedroom",
+      "living room",
+      "nightstand",
+      "schlafzimmer",
+      "wohnzimmer",
+      "ambient",
+      "night light",
+      "desk",
+      "reading"
+    ],
+    "Outdoor Patio & Camping / 露天庭院与户外野奢露营": [
+      "outdoor",
+      "patio",
+      "garden",
+      "camping",
+      "balcony",
+      "terrace",
+      "garten",
+      "terrasse",
+      "balkon",
+      "waterproof",
+      "ip54",
+      "ip65"
+    ]
+  },
+  "power_and_features": {
+    "5000mAh+ Ultra-Long Battery / 5000mAh+ 超长续航电芯": [
+      "5000mah",
+      "5200mah",
+      "5400mah",
+      "5500mah",
+      "6000mah",
+      "7500mah",
+      "long battery",
+      "5200 mah",
+      "5000 mah"
+    ],
+    "Standard 2000-4000mAh Battery / 标准容量充电锂电": [
+      "2000mah",
+      "2600mah",
+      "3000mah",
+      "4000mah",
+      "4400mah",
+      "rechargeable",
+      "akku",
+      "lithium",
+      "type-c",
+      "usb-c",
+      "usb"
+    ],
+    "3 Color Temperature & Touch Dimming / 3色温与触摸无级调光": [
+      "3 color",
+      "3 colors",
+      "3 farben",
+      "touch",
+      "stepless",
+      "dimmable",
+      "dimming",
+      "touch control",
+      "3000k-6000k",
+      "color temperature"
+    ],
+    "RGB Multi-Color & Remote / RGB幻彩遥控": [
+      "rgb",
+      "remote",
+      "color changing",
+      "16 colors",
+      "multicolor"
+    ]
+  }
+}

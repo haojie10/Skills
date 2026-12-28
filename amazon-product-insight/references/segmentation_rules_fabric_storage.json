@@ -1,0 +1,245 @@
+{
+  "materials": {
+    "Reinforced Non-Woven & Cardboard / 加厚无纺布与环保纸板": [
+      "non-woven",
+      "non woven",
+      "poly-woven",
+      "vliesstoff",
+      "cardboard",
+      "paperboard",
+      "无纺布",
+      "无纺",
+      "纸板"
+    ],
+    "Linen & Canvas Fabric Blend / 质感棉麻与帆布仿麻": [
+      "linen",
+      "cotton",
+      "canvas",
+      "hemp",
+      "flax",
+      "burlap",
+      "jute",
+      "tweed",
+      "gingham",
+      "checkered",
+      "棉麻",
+      "亚麻",
+      "仿麻",
+      "帆布"
+    ],
+    "Heavy-Duty Polyester & Oxford / 加密耐磨涤纶与牛津布": [
+      "oxford",
+      "polyester",
+      "600d",
+      "210d",
+      "300d",
+      "tear resistant",
+      "heavy duty",
+      "牛津布",
+      "涤纶"
+    ],
+    "Steel Frame & Oxford Fabric / 钢架支撑加厚织物": [
+      "steel frame",
+      "metal frame",
+      "wire frame",
+      "internal frame",
+      "钢架",
+      "金属架"
+    ],
+    "Woven Cotton Rope Fabric / 编织纯棉绳软质布艺": [
+      "cotton rope",
+      "woven rope",
+      "rope basket",
+      "thread",
+      "棉绳",
+      "编织"
+    ],
+    "Composite Fabric & MDF Board / 复合面料与加固硬板": [
+      "fabric",
+      "cloth",
+      "board",
+      "mdf",
+      "composite",
+      "布艺",
+      "织物"
+    ]
+  },
+  "shapes_and_styles": {
+    "Foldable Storage Cubes 11/13-Inch / 开放式折叠收纳方块(11/13寸)": [
+      "cube",
+      "cubes",
+      "cube storage",
+      "11 inch",
+      "13 inch",
+      "11x11",
+      "13x13",
+      "10.5\"",
+      "11\"",
+      "13\"",
+      "open top",
+      "kallax",
+      "方块",
+      "收纳方块"
+    ],
+    "Lidded Storage Box with Flip Top / 带盖防尘翻盖折叠储物箱": [
+      "lid",
+      "lids",
+      "lidded",
+      "cover",
+      "flip top",
+      "dustproof",
+      "hinged lid",
+      "带盖",
+      "有盖",
+      "翻盖"
+    ],
+    "Foldable Steel-Frame Stackable Box / 钢架可堆叠大容量视窗箱": [
+      "steel frame",
+      "metal frame",
+      "stackable",
+      "front window",
+      "double zipper",
+      "堆叠",
+      "视窗",
+      "钢架"
+    ],
+    "Underbed Low-Profile Storage Box / 床底扁平超薄收纳箱": [
+      "underbed",
+      "under bed",
+      "under-bed",
+      "low profile",
+      "flat",
+      "slim",
+      "床底",
+      "超薄"
+    ],
+    "Dresser Drawer Divider Organizer / 衣柜抽屉分格整理盒组": [
+      "drawer",
+      "dresser",
+      "divider",
+      "dividers",
+      "underwear",
+      "sock",
+      "bra",
+      "closet organizer",
+      "分格",
+      "抽屉"
+    ],
+    "Rope / Fabric Tapered Storage Basket / 梯形/收口便携布艺收纳篮": [
+      "basket",
+      "baskets",
+      "tapered",
+      "rope basket",
+      "hamper",
+      "tote",
+      "收纳篮",
+      "收纳筐"
+    ]
+  },
+  "usage_scenes": {
+    "Closet & Wardrobe Shelves / 衣柜衣帽间与层架整理": [
+      "closet",
+      "wardrobe",
+      "shelf",
+      "shelves",
+      "cabinet",
+      "clothes",
+      "sweater",
+      "t-shirt",
+      "衣柜",
+      "隔板"
+    ],
+    "Cube Organizer & Bookshelf (Kallax) / 模块方格柜与书架": [
+      "cube organizer",
+      "bookshelf",
+      "kallax",
+      "cubby",
+      "cube shelf",
+      "grid",
+      "方格柜",
+      "格子柜"
+    ],
+    "Underbed & Gap Storage / 床底与床缝隐藏储物": [
+      "underbed",
+      "under bed",
+      "bedside",
+      "gap",
+      "sofa gap",
+      "床底",
+      "夹缝"
+    ],
+    "Dresser Drawer & Small Items / 梳妆台抽屉与内衣袜子": [
+      "drawer",
+      "dresser",
+      "sock",
+      "underwear",
+      "bra",
+      "tie",
+      "belt",
+      "nursery",
+      "抽屉",
+      "内衣"
+    ],
+    "Living Room & Kids Toy Storage / 客厅收纳与儿童玩具整理": [
+      "living room",
+      "toy",
+      "toys",
+      "nursery",
+      "playroom",
+      "kids",
+      "baby",
+      "blanket",
+      "towel",
+      "玩具",
+      "客厅"
+    ]
+  },
+  "power_options": {
+    "Multi-Pack High-Density (4/6/8-Pack) / 4-8件多件套高性价比装": [
+      "pack of 6",
+      "6 pack",
+      "6-pack",
+      "8 pack",
+      "8-pack",
+      "4 pack",
+      "4-pack",
+      "set of 6",
+      "set of 8",
+      "set of 4",
+      "多件套",
+      "6pk",
+      "8pk",
+      "4pk"
+    ],
+    "Reinforced Metal / Fabric Dual Handles / 加固金属/皮质双侧提手": [
+      "metal handle",
+      "leather handle",
+      "dual handles",
+      "reinforced handle",
+      "grommet",
+      "提手",
+      "把手",
+      "手柄",
+      "双把手"
+    ],
+    "Clear PVC Window & Double Zipper / 透明可视窗与双向拉链": [
+      "clear window",
+      "visible window",
+      "transparent window",
+      "zipper",
+      "double zipper",
+      "视窗",
+      "透明窗",
+      "拉链"
+    ],
+    "Removable Partition / Dividers / 可拆卸隔板与模块化魔术贴": [
+      "divider",
+      "removable partition",
+      "compartment",
+      "velcro",
+      "隔板",
+      "分格",
+      "可拆卸"
+    ]
+  }
+}

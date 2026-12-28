@@ -1,0 +1,162 @@
+{
+  "materials": {
+    "Heavy-Duty 600D Oxford / 600D加厚牛津布": [
+      "600d",
+      "oxford",
+      "reißfest",
+      "heavy duty",
+      "strapazierfähig",
+      "polyester",
+      "gewebe",
+      "420d",
+      "1200d",
+      "1680d",
+      "210d"
+    ],
+    "Clear PVC & Plastic / 透明可视PVC与加厚塑料": [
+      "pvc",
+      "transparent",
+      "durchsichtig",
+      "plastik",
+      "kunststoff",
+      "sichtfenster",
+      "clear",
+      "folie"
+    ],
+    "Reinforced Non-Woven / 加厚透气抗撕裂无纺布": [
+      "vliesstoff",
+      "vlies",
+      "non-woven",
+      "atmungsaktiv",
+      "stoff",
+      "gewebe",
+      "filz"
+    ],
+    "Cardboard & Fabric / 加硬环保隔板复合布": [
+      "pappe",
+      "karton",
+      "cardboard",
+      "einleger",
+      "teiler",
+      "fächer",
+      "einsätze",
+      "hartpappe",
+      "gitter",
+      "raster"
+    ]
+  },
+  "shapes_and_styles": {
+    "Christmas Tree Storage Bag / 超大圣诞树收纳袋": [
+      "weihnachtsbaum",
+      "baum",
+      "tannenbaum",
+      "christbaum",
+      "tree bag",
+      "trees",
+      "tannenbaumtasche",
+      "baumtasche",
+      "tannenbaumhülle",
+      "auflage"
+    ],
+    "Bauble Storage Box with Dividers / 圣诞球隔板收纳箱": [
+      "kugel",
+      "kugeln",
+      "weihnachtskugeln",
+      "christbaumkugeln",
+      "ornament",
+      "fächer",
+      "raster",
+      "64",
+      "128",
+      "teiler",
+      "box",
+      "einsatz"
+    ],
+    "Wrapping Paper Storage Bag / 包装纸长筒多功能收纳袋": [
+      "geschenkpapier",
+      "papier",
+      "wrapping paper",
+      "rollen",
+      "zylinder",
+      "lang",
+      "roll",
+      "schleifen",
+      "band"
+    ],
+    "Wreath Storage Bag / 圣诞花环圆形保护袋": [
+      "kranz",
+      "kränze",
+      "wreath",
+      "türkranz",
+      "rund",
+      "circular",
+      "kranztasche"
+    ],
+    "String Lights Organizer / 圣诞彩灯防缠绕收纳器": [
+      "lichterkette",
+      "licht",
+      "string light",
+      "kabel",
+      "haspel",
+      "aufwickler",
+      "girlande"
+    ]
+  },
+  "scenes": {
+    "Holiday Garage & Basement / 车库地下室防潮防尘": [
+      "keller",
+      "garage",
+      "dachboden",
+      "attic",
+      "basement",
+      "abstellraum",
+      "trocken"
+    ],
+    "Closet & Underbed Storage / 衣柜与床底收纳": [
+      "bett",
+      "unterbett",
+      "kleiderschrank",
+      "schrank",
+      "closet",
+      "under bed",
+      "flach"
+    ],
+    "Festive Seasonal Home / 圣诞节后全屋归纳整理": [
+      "weihnachten",
+      "holiday",
+      "saisonal",
+      "aufbewahrung",
+      "ordnung",
+      "festtag",
+      "deko"
+    ]
+  },
+  "power_and_features": {
+    "Double Zipper & Reinforced Handles / 双向防爆拉链与十字加固提手": [
+      "reißverschluss",
+      "doppelreißverschluss",
+      "griffe",
+      "verstärkt",
+      "tragegriffe",
+      "zipper",
+      "handles",
+      "cross"
+    ],
+    "Clear Label Window & Waterproof / 透明卡槽标签视窗与防水涂层": [
+      "sichtfenster",
+      "etikett",
+      "kartenfach",
+      "wasserdicht",
+      "waterproof",
+      "staubdicht",
+      "beschichtung"
+    ],
+    "Collapsible Space-Saving / 可折叠平铺节省空间": [
+      "faltbar",
+      "zusammenklappbar",
+      "platzsparend",
+      "collapsible",
+      "flach"
+    ]
+  }
+}
